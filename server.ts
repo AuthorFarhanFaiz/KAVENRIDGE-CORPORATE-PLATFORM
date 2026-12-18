@@ -16,7 +16,7 @@ dotenv.config();
 
 const PORT = 3000;
 const ROOT_DIR = process.cwd();
-const DATA_DIR = path.resolve(ROOT_DIR, 'data');
+const DATA_DIR = path.resolve(ROOT_DIR, 'server-data');
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 

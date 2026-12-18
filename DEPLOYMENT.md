@@ -39,7 +39,7 @@ npm install
 npm run build
 npm run start
 ```
-The server runs on port `3000`, serves `dist/`, enforces security headers (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`), rate-limits `/api/contact` and `/api/admin/*`, and persists editorial updates and enquiries under `data/`.
+The server runs on port `3000`, serves `dist/`, enforces security headers (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`), rate-limits `/api/contact` and `/api/admin/*`, and persists editorial updates and enquiries under `server-data/`.
 
 ---
 
