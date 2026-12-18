@@ -1,23 +1,22 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ChevronDown, Menu, Moon, Sun, X} from 'lucide-react';
 import {useApp} from '../context/AppContext';
-import {BUSINESS_SECTORS} from '../data/kavenridgeData';
+import {BUSINESS_DIVISIONS} from '../data/kavenridgeData';
 import {BrandMark} from './BrandMark';
 
 const NAV_ITEMS = [
   {label: 'Home', path: '/'},
   {label: 'About Us', path: '/about'},
-  {label: 'Business Sectors', path: '/sectors', hasDropdown: true},
+  {label: 'Our Businesses', path: '/businesses', hasDropdown: true},
   {label: 'Solutions', path: '/solutions'},
-  {label: 'Our Approach', path: '/approach'},
   {label: 'Leadership', path: '/leadership'},
-  {label: 'Insights', path: '/insights'},
+  {label: 'Partnerships', path: '/partnerships'},
 ];
 
 export const Header: React.FC = () => {
   const {path, navigate, theme, toggleTheme} = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sectorsOpen, setSectorsOpen] = useState(false);
+  const [divisionsOpen, setDivisionsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -30,13 +29,13 @@ export const Header: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setSectorsOpen(false);
+        setDivisionsOpen(false);
         setMobileOpen(false);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setSectorsOpen(false);
+        setDivisionsOpen(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -49,12 +48,20 @@ export const Header: React.FC = () => {
 
   const handleNav = (target: string) => {
     setMobileOpen(false);
-    setSectorsOpen(false);
+    setDivisionsOpen(false);
     navigate(target);
   };
 
   const isActive = (itemPath: string) => {
     if (itemPath === '/') return path === '/';
+    if (itemPath === '/businesses') {
+      return (
+        path === '/businesses' ||
+        path.startsWith('/businesses/') ||
+        path === '/sectors' ||
+        path.startsWith('/sectors/')
+      );
+    }
     return path === itemPath || path.startsWith(`${itemPath}/`);
   };
 
@@ -90,7 +97,7 @@ export const Header: React.FC = () => {
         {/* Zone 2: Desktop Single-Line Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-6"
+          className="hidden xl:flex items-center gap-7"
         >
           {NAV_ITEMS.map((item) =>
             item.hasDropdown ? (
@@ -98,7 +105,7 @@ export const Header: React.FC = () => {
                 key={item.path}
                 ref={dropdownRef}
                 className="relative flex items-center"
-                onMouseLeave={() => setSectorsOpen(false)}
+                onMouseLeave={() => setDivisionsOpen(false)}
               >
                 <a
                   href={item.path}
@@ -106,7 +113,7 @@ export const Header: React.FC = () => {
                     e.preventDefault();
                     handleNav(item.path);
                   }}
-                  onMouseEnter={() => setSectorsOpen(true)}
+                  onMouseEnter={() => setDivisionsOpen(true)}
                   className={`text-[13px] font-medium whitespace-nowrap shrink-0 py-1 border-b kr-transition ${
                     isActive(item.path)
                       ? 'text-[#0B1B2B] dark:text-white border-[#0B1B2B] dark:border-[#C4CBD3]'
@@ -117,51 +124,51 @@ export const Header: React.FC = () => {
                 </a>
                 <button
                   type="button"
-                  aria-label="Toggle Business Sectors menu"
-                  aria-expanded={sectorsOpen}
+                  aria-label="Toggle Our Businesses menu"
+                  aria-expanded={divisionsOpen}
                   aria-haspopup="true"
-                  onClick={() => setSectorsOpen((prev) => !prev)}
+                  onClick={() => setDivisionsOpen((prev) => !prev)}
                   className="ml-1 p-1 text-[#525F6E] dark:text-[#8995A3] hover:text-[#0B1B2B] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1B2B] dark:focus-visible:ring-[#C4CBD3]"
                 >
                   <ChevronDown
-                    className={`w-3.5 h-3.5 kr-transition ${sectorsOpen ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 kr-transition ${divisionsOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
-                {sectorsOpen && (
+                {divisionsOpen && (
                   <div
                     role="menu"
-                    aria-label="Business Sectors"
-                    className="absolute left-0 top-full pt-3 w-[340px]"
+                    aria-label="Our Businesses"
+                    className="absolute left-0 top-full pt-3 w-[360px]"
                   >
                     <div className="bg-white dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 shadow-xl p-2">
                       <a
-                        href="/sectors"
+                        href="/businesses"
                         role="menuitem"
                         onClick={(e) => {
                           e.preventDefault();
-                          handleNav('/sectors');
+                          handleNav('/businesses');
                         }}
                         className="block px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B1B2B] dark:text-white border-b border-[#DCE2E8] dark:border-[#C4CBD3]/10 hover:bg-[#F4F6F8] dark:hover:bg-[#1C2632] kr-transition"
                       >
-                        All Six Business Sectors
+                        All Five Business Divisions
                       </a>
                       <div className="py-1">
-                        {BUSINESS_SECTORS.map((sector) => (
+                        {BUSINESS_DIVISIONS.map((division) => (
                           <a
-                            key={sector.id}
-                            href={`/sectors/${sector.slug}`}
+                            key={division.id}
+                            href={`/businesses/${division.slug}`}
                             role="menuitem"
                             onClick={(e) => {
                               e.preventDefault();
-                              handleNav(`/sectors/${sector.slug}`);
+                              handleNav(`/businesses/${division.slug}`);
                             }}
                             className="flex items-baseline gap-3 px-3 py-2 text-[13px] text-[#1C2632] dark:text-[#C4CBD3] hover:bg-[#F4F6F8] dark:hover:bg-[#1C2632] hover:text-[#0B1B2B] dark:hover:text-white kr-transition"
                           >
                             <span className="font-mono-tech text-[11px] text-[#525F6E] dark:text-[#8995A3]">
-                              {sector.index}
+                              {division.index}
                             </span>
-                            <span className="truncate">{sector.title}</span>
+                            <span className="truncate">{division.title}</span>
                           </a>
                         ))}
                       </div>
@@ -229,21 +236,40 @@ export const Header: React.FC = () => {
         <div className="xl:hidden border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 bg-white dark:bg-[#071321]">
           <nav aria-label="Mobile Navigation" className="max-w-[1360px] mx-auto px-5 py-4 space-y-1">
             {NAV_ITEMS.map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav(item.path);
-                }}
-                className={`flex items-center justify-between min-h-[44px] px-3 text-sm font-medium border-b border-[#DCE2E8]/60 dark:border-[#C4CBD3]/10 ${
-                  isActive(item.path)
-                    ? 'text-[#0B1B2B] dark:text-white bg-[#F4F6F8] dark:bg-[#0B1B2B]'
-                    : 'text-[#1C2632] dark:text-[#C4CBD3]'
-                }`}
-              >
-                <span>{item.label}</span>
-              </a>
+              <div key={item.path}>
+                <a
+                  href={item.path}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav(item.path);
+                  }}
+                  className={`flex items-center justify-between min-h-[44px] px-3 text-sm font-medium border-b border-[#DCE2E8]/60 dark:border-[#C4CBD3]/10 ${
+                    isActive(item.path)
+                      ? 'text-[#0B1B2B] dark:text-white bg-[#F4F6F8] dark:bg-[#0B1B2B]'
+                      : 'text-[#1C2632] dark:text-[#C4CBD3]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                </a>
+                {item.hasDropdown && (
+                  <div className="pl-4 py-1 border-b border-[#DCE2E8]/40 dark:border-[#C4CBD3]/10 space-y-0.5">
+                    {BUSINESS_DIVISIONS.map((division) => (
+                      <a
+                        key={division.id}
+                        href={`/businesses/${division.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav(`/businesses/${division.slug}`);
+                        }}
+                        className="flex items-center gap-2.5 min-h-[38px] px-3 text-xs text-[#525F6E] dark:text-[#8995A3] hover:text-[#0B1B2B] dark:hover:text-white"
+                      >
+                        <span className="font-mono-tech text-[11px]">{division.index}</span>
+                        <span>{division.title}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
             <div className="pt-3">
               <a

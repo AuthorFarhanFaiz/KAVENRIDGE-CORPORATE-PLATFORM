@@ -1,22 +1,14 @@
-import React, {useState} from 'react';
-import {AlertCircle, CheckCircle2, Mail, Send} from 'lucide-react';
-import {VERIFIED_CONTACT} from '../data/kavenridgeData';
+import React, {useEffect, useState} from 'react';
+import {AlertCircle, CheckCircle2, Globe, Mail, Send} from 'lucide-react';
+import {ENQUIRY_TYPES, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 import {SeoHead} from '../components/SeoHead';
-
-const ENQUIRY_CATEGORIES = [
-  'General Business Enquiries',
-  'Engineering Enquiries',
-  'Strategic Partnerships',
-  'Investor & Business Development',
-  'Careers & Professional Opportunities',
-] as const;
 
 interface ContactFormState {
   fullName: string;
-  company: string;
   email: string;
+  company: string;
   country: string;
-  category: string;
+  enquiryType: string;
   subject: string;
   message: string;
   website_url: string; // Honeypot field
@@ -24,17 +16,36 @@ interface ContactFormState {
 
 type FieldErrors = Partial<Record<keyof ContactFormState, string>>;
 
+function getInitialQueryDefaults(): {enquiryType: string; subject: string} {
+  if (typeof window === 'undefined') {
+    return {enquiryType: ENQUIRY_TYPES[0], subject: ''};
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawType = params.get('type') || '';
+  const rawSubject = params.get('subject') || '';
+  const matchedType = ENQUIRY_TYPES.includes(rawType as (typeof ENQUIRY_TYPES)[number])
+    ? rawType
+    : ENQUIRY_TYPES[0];
+  return {
+    enquiryType: matchedType,
+    subject: rawSubject.slice(0, 180),
+  };
+}
+
 export const ContactPage: React.FC = () => {
   const [formStartedAt] = useState<number>(() => Date.now());
-  const [form, setForm] = useState<ContactFormState>({
-    fullName: '',
-    company: '',
-    email: '',
-    country: '',
-    category: ENQUIRY_CATEGORIES[0],
-    subject: '',
-    message: '',
-    website_url: '',
+  const [form, setForm] = useState<ContactFormState>(() => {
+    const defaults = getInitialQueryDefaults();
+    return {
+      fullName: '',
+      email: '',
+      company: '',
+      country: '',
+      enquiryType: defaults.enquiryType,
+      subject: defaults.subject,
+      message: '',
+      website_url: '',
+    };
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -44,23 +55,34 @@ export const ContactPage: React.FC = () => {
     submittedAt: string;
   } | null>(null);
 
+  useEffect(() => {
+    const defaults = getInitialQueryDefaults();
+    if (defaults.subject || defaults.enquiryType !== ENQUIRY_TYPES[0]) {
+      setForm((prev) => ({
+        ...prev,
+        enquiryType: defaults.enquiryType,
+        subject: defaults.subject || prev.subject,
+      }));
+    }
+  }, []);
+
   const validate = (): FieldErrors => {
     const next: FieldErrors = {};
     if (form.fullName.trim().length < 2) {
       next.fullName = 'Please enter your full name (at least 2 characters).';
     }
-    if (form.company.trim().length < 2) {
-      next.company = 'Please enter your company or organization name.';
-    }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!emailRegex.test(form.email.trim())) {
       next.email = 'Please enter a valid business email address.';
     }
+    if (form.company.trim().length < 2) {
+      next.company = 'Please enter your company or organization name.';
+    }
     if (form.country.trim().length < 2) {
       next.country = 'Please specify your country or region.';
     }
-    if (!ENQUIRY_CATEGORIES.includes(form.category as (typeof ENQUIRY_CATEGORIES)[number])) {
-      next.category = 'Please select an enquiry category.';
+    if (!ENQUIRY_TYPES.includes(form.enquiryType as (typeof ENQUIRY_TYPES)[number])) {
+      next.enquiryType = 'Please select an enquiry type.';
     }
     if (form.subject.trim().length < 4) {
       next.subject = 'Please provide a brief subject (at least 4 characters).';
@@ -89,7 +111,15 @@ export const ContactPage: React.FC = () => {
           'X-Requested-With': 'XMLHttpRequest',
         },
         body: JSON.stringify({
-          ...form,
+          fullName: form.fullName,
+          email: form.email,
+          company: form.company,
+          country: form.country,
+          category: form.enquiryType,
+          enquiryType: form.enquiryType,
+          subject: form.subject,
+          message: form.message,
+          website_url: form.website_url,
           formStartedAt,
         }),
       });
@@ -108,10 +138,10 @@ export const ContactPage: React.FC = () => {
       });
       setForm({
         fullName: '',
-        company: '',
         email: '',
+        company: '',
         country: '',
-        category: ENQUIRY_CATEGORIES[0],
+        enquiryType: ENQUIRY_TYPES[0],
         subject: '',
         message: '',
         website_url: '',
@@ -119,7 +149,7 @@ export const ContactPage: React.FC = () => {
       setErrors({});
     } catch {
       setSubmitError(
-        `Network error while submitting your enquiry. You may also contact us directly at ${VERIFIED_CONTACT.email}.`
+        `Network error while submitting your enquiry. You may also contact us directly at ${OFFICIAL_CORPORATE.email}.`
       );
     } finally {
       setSubmitting(false);
@@ -141,22 +171,23 @@ export const ContactPage: React.FC = () => {
     <>
       <SeoHead
         title="Contact"
-        description="Contact KAVENRIDGE GROUP OF INDUSTRIES for general business enquiries, engineering collaborations, strategic partnerships, investor relations, or career opportunities."
+        description="Contact KAVENRIDGE GROUP OF INDUSTRIES regarding general business enquiries, strategic partnerships, investment discussions, engineering collaboration, or supplier/OEM relationships."
         path="/contact"
       />
 
+      {/* Page Header */}
       <section className="bg-[#071321] text-white py-20 lg:py-24 border-b border-[#C4CBD3]/15">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 space-y-5">
           <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#8995A3]">
             Contact KAVENRIDGE
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight max-w-3xl leading-tight">
-            Corporate & Engineering Enquiries
+            Corporate, Partnership &amp; Engineering Enquiries
           </h1>
           <p className="text-base sm:text-lg text-[#C4CBD3] max-w-2xl leading-relaxed">
-            Connect with KAVENRIDGE GROUP OF INDUSTRIES regarding general business matters,
-            engineering discussions, strategic partnerships, business development, or
-            professional opportunities.
+            Connect directly with KAVENRIDGE GROUP OF INDUSTRIES for strategic partnerships,
+            investment discussions, engineering collaboration, supplier/OEM alignment, or project
+            enquiries.
           </p>
         </div>
       </section>
@@ -164,7 +195,7 @@ export const ContactPage: React.FC = () => {
       <section className="py-16 lg:py-24 bg-white dark:bg-[#071321]">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Info Column */}
+            {/* Left Official Information Column */}
             <div className="lg:col-span-5 space-y-8">
               <div className="p-8 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-5">
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#525F6E] dark:text-[#8995A3]">
@@ -174,33 +205,46 @@ export const ContactPage: React.FC = () => {
                   Official Corporate Email
                 </h2>
                 <p className="text-sm leading-relaxed text-[#525F6E] dark:text-[#8995A3]">
-                  All formal business, engineering, partnership, and career correspondence may be
-                  directed to our verified corporate address.
+                  All formal business, investment, supplier, and engineering correspondence may be
+                  directed to our verified corporate email address.
                 </p>
                 <a
-                  href={`mailto:${VERIFIED_CONTACT.email}`}
+                  href={`mailto:${OFFICIAL_CORPORATE.email}`}
                   className="inline-flex items-center gap-3 px-5 py-3 text-sm font-semibold bg-[#0B1B2B] text-white hover:bg-[#1C2632] dark:bg-white dark:text-[#071321] dark:hover:bg-[#C4CBD3] kr-transition break-all"
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{VERIFIED_CONTACT.email}</span>
+                  <span>{OFFICIAL_CORPORATE.email}</span>
                 </a>
+
+                <div className="pt-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-2">
+                  <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
+                    Official Corporate Website
+                  </p>
+                  <a
+                    href={OFFICIAL_CORPORATE.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline break-all"
+                  >
+                    <Globe className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{OFFICIAL_CORPORATE.websiteUrl.replace('https://', '')}</span>
+                  </a>
+                </div>
               </div>
 
               <div className="space-y-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 pt-8">
                 <h2 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Enquiry Channels
+                  Supported Enquiry Types
                 </h2>
-                <ul className="space-y-3 text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  <li>• General Business Enquiries</li>
-                  <li>• Engineering & Technical Enquiries</li>
-                  <li>• Strategic Partnerships & OEM Alliances</li>
-                  <li>• Investor & Business Development Enquiries</li>
-                  <li>• Careers & Professional Opportunities</li>
+                <ul className="space-y-2.5 text-sm text-[#525F6E] dark:text-[#8995A3]">
+                  {ENQUIRY_TYPES.map((typeItem) => (
+                    <li key={typeItem}>• {typeItem}</li>
+                  ))}
                 </ul>
               </div>
             </div>
 
-            {/* Right Form Column */}
+            {/* Right Enquiry Form Column */}
             <div className="lg:col-span-7">
               {confirmation ? (
                 <div
@@ -209,13 +253,11 @@ export const ContactPage: React.FC = () => {
                 >
                   <div className="flex items-center gap-3 text-[#0B1B2B] dark:text-white">
                     <CheckCircle2 className="w-6 h-6 shrink-0" aria-hidden="true" />
-                    <h2 className="font-display text-2xl font-semibold">
-                      Enquiry Received
-                    </h2>
+                    <h2 className="font-display text-2xl font-semibold">Enquiry Received</h2>
                   </div>
                   <p className="text-sm leading-relaxed text-[#1C2632] dark:text-[#C4CBD3]">
-                    Thank you for contacting KAVENRIDGE GROUP OF INDUSTRIES. Your enquiry has
-                    been recorded securely for review by our corporate desk.
+                    Thank you for contacting {OFFICIAL_CORPORATE.companyName}. Your enquiry has
+                    been recorded securely for review.
                   </p>
                   <div className="p-4 bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 text-xs space-y-1">
                     <p className="text-[#525F6E] dark:text-[#8995A3]">
@@ -227,12 +269,12 @@ export const ContactPage: React.FC = () => {
                     <p className="text-[#525F6E] dark:text-[#8995A3]">
                       Direct follow-up:{' '}
                       <a
-                        href={`mailto:${VERIFIED_CONTACT.email}?subject=${encodeURIComponent(
+                        href={`mailto:${OFFICIAL_CORPORATE.email}?subject=${encodeURIComponent(
                           `Enquiry Reference ${confirmation.referenceId}`
                         )}`}
                         className="underline text-[#0B1B2B] dark:text-white"
                       >
-                        {VERIFIED_CONTACT.email}
+                        {OFFICIAL_CORPORATE.email}
                       </a>
                     </p>
                   </div>
@@ -255,7 +297,7 @@ export const ContactPage: React.FC = () => {
                       Send an Enquiry
                     </h2>
                     <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
-                      All fields marked with * are required. Minimal personal data is collected
+                      All fields marked with * are required. Information submitted here is used
                       solely to respond to your correspondence.
                     </p>
                   </div>
@@ -311,32 +353,6 @@ export const ContactPage: React.FC = () => {
 
                     <div>
                       <label
-                        htmlFor="company"
-                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
-                      >
-                        Company / Organization *
-                      </label>
-                      <input
-                        id="company"
-                        type="text"
-                        required
-                        aria-invalid={Boolean(errors.company)}
-                        aria-describedby={errors.company ? 'err-company' : undefined}
-                        value={form.company}
-                        onChange={(e) => updateField('company', e.target.value)}
-                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
-                      />
-                      {errors.company && (
-                        <p id="err-company" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
-                          {errors.company}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label
                         htmlFor="email"
                         className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
                       >
@@ -355,6 +371,32 @@ export const ContactPage: React.FC = () => {
                       {errors.email && (
                         <p id="err-email" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
                           {errors.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="company"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Company / Organization *
+                      </label>
+                      <input
+                        id="company"
+                        type="text"
+                        required
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? 'err-company' : undefined}
+                        value={form.company}
+                        onChange={(e) => updateField('company', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.company && (
+                        <p id="err-company" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.company}
                         </p>
                       )}
                     </div>
@@ -387,21 +429,21 @@ export const ContactPage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                       <label
-                        htmlFor="category"
+                        htmlFor="enquiryType"
                         className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
                       >
-                        Enquiry Category *
+                        Enquiry Type *
                       </label>
                       <select
-                        id="category"
+                        id="enquiryType"
                         required
-                        value={form.category}
-                        onChange={(e) => updateField('category', e.target.value)}
+                        value={form.enquiryType}
+                        onChange={(e) => updateField('enquiryType', e.target.value)}
                         className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
                       >
-                        {ENQUIRY_CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
+                        {ENQUIRY_TYPES.map((typeItem) => (
+                          <option key={typeItem} value={typeItem}>
+                            {typeItem}
                           </option>
                         ))}
                       </select>
@@ -467,7 +509,7 @@ export const ContactPage: React.FC = () => {
                     </button>
 
                     <a
-                      href={`mailto:${VERIFIED_CONTACT.email}?subject=${encodeURIComponent(
+                      href={`mailto:${OFFICIAL_CORPORATE.email}?subject=${encodeURIComponent(
                         form.subject || 'Corporate Enquiry — KAVENRIDGE GROUP OF INDUSTRIES'
                       )}`}
                       className="text-xs font-medium text-[#525F6E] dark:text-[#8995A3] hover:text-[#0B1B2B] dark:hover:text-white underline"

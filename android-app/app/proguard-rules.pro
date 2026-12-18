@@ -1,9 +1,4 @@
-# KAVENRIDGE GROUP OF INDUSTRIES — ProGuard / R8 Rules
--optimizationpasses 5
--dontusemixedcaseclassnames
--dontskipnonpubliclibraryclasses
--verbose
-
+# KAVENRIDGE GROUP OF INDUSTRIES — R8 Release Rules
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 

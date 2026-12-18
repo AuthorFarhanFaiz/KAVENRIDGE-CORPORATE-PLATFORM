@@ -1,5 +1,5 @@
 import React from 'react';
-import {VERIFIED_CONTACT} from '../data/kavenridgeData';
+import {OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 import {SeoHead} from '../components/SeoHead';
 
 interface LegalPageProps {
@@ -10,30 +10,32 @@ const LEGAL_CONTENT = {
   privacy: {
     title: 'Privacy Policy',
     path: '/privacy-policy',
-    description: 'Privacy Policy and data minimization practices for KAVENRIDGE GROUP OF INDUSTRIES.',
+    description:
+      'Privacy Policy and data minimization practices for KAVENRIDGE GROUP OF INDUSTRIES.',
     sections: [
       {
         heading: '1. Data Minimization Principle',
-        body: `KAVENRIDGE GROUP OF INDUSTRIES collects only the personal information voluntarily submitted by visitors through our corporate enquiry form (such as name, organization, business email address, country, and correspondence content) for the sole purpose of reviewing and responding to business, engineering, partnership, or career enquiries.`,
+        body: `KAVENRIDGE GROUP OF INDUSTRIES collects only the personal information voluntarily submitted by visitors through our corporate and partnership enquiry forms (such as full name, organization, business email address, country, enquiry type, and correspondence content) solely to review and respond to business, engineering, investment, or partnership enquiries.`,
       },
       {
         heading: '2. Use & Retention of Correspondence',
         body: `Submitted enquiry records are used strictly for corporate communication and are retained only as long as reasonably necessary to address the relevant business or technical correspondence, or as required by applicable law. We do not sell, rent, or trade visitor contact information to third parties.`,
       },
       {
-        heading: '3. Security Safeguards',
-        body: `Communications with this platform are transmitted over HTTPS, validated on the server, and protected against automated abuse. Visitors may request correction or deletion of previously submitted enquiry records at any time by writing to ${VERIFIED_CONTACT.email}.`,
+        heading: '3. Security Safeguards & Contact',
+        body: `Communications with this platform are transmitted over HTTPS, validated on the server, and protected against automated abuse. Visitors may request correction or deletion of previously submitted enquiry records at any time by writing to ${OFFICIAL_CORPORATE.email}.`,
       },
     ],
   },
   terms: {
     title: 'Terms of Use',
     path: '/terms-of-use',
-    description: 'Terms of Use governing access to the KAVENRIDGE GROUP OF INDUSTRIES digital platform.',
+    description:
+      'Terms of Use governing access to the KAVENRIDGE GROUP OF INDUSTRIES corporate platform.',
     sections: [
       {
-        heading: '1. Informational Scope',
-        body: `Materials published on this website are provided by KAVENRIDGE GROUP OF INDUSTRIES for general corporate, informational, and strategic partnership purposes. Descriptions of planned business capabilities, technical frameworks, and prospective services reflect our strategic direction as an emerging industrial group and do not constitute a binding commercial offer or engineering warranty.`,
+        heading: '1. Informational Scope & Forward-Looking Clarity',
+        body: `Materials published on this website are provided by KAVENRIDGE GROUP OF INDUSTRIES for general corporate, informational, and strategic partnership purposes. Descriptions of planned business divisions, technical frameworks, and prospective solutions reflect our strategic direction as an emerging industrial group and do not constitute a binding commercial offer, financial solicitation, or engineering warranty.`,
       },
       {
         heading: '2. Intellectual Property',
@@ -41,14 +43,15 @@ const LEGAL_CONTENT = {
       },
       {
         heading: '3. Acceptable Use',
-        body: `Users agree not to attempt unauthorized access to administrative interfaces, submit automated spam, or disrupt platform availability. Enquiries regarding these terms may be sent to ${VERIFIED_CONTACT.email}.`,
+        body: `Users agree not to submit automated spam, probe or disrupt platform security, or misrepresent affiliation with KAVENRIDGE GROUP OF INDUSTRIES. Enquiries regarding these terms may be sent to ${OFFICIAL_CORPORATE.email}.`,
       },
     ],
   },
   cookies: {
     title: 'Cookie Policy',
     path: '/cookie-policy',
-    description: 'Cookie and local preference storage notice for KAVENRIDGE GROUP OF INDUSTRIES.',
+    description:
+      'Cookie and local preference storage notice for KAVENRIDGE GROUP OF INDUSTRIES.',
     sections: [
       {
         heading: '1. Essential Functional Storage',
@@ -78,7 +81,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({type}) => {
         </div>
       </section>
 
-      <section className="py-16 bg-white dark:bg-[#071321]">
+      <section className="py-16 lg:py-20 bg-white dark:bg-[#071321]">
         <div className="max-w-[920px] mx-auto px-5 sm:px-8 space-y-10">
           {doc.sections.map((section) => (
             <div key={section.heading} className="space-y-3">

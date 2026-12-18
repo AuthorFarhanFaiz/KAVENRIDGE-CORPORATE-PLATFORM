@@ -1,10 +1,10 @@
 /**
  * Cloudflare Workers Edge Entry Point for KAVENRIDGE GROUP OF INDUSTRIES
  * Handles security headers, technical SEO endpoints (/robots.txt, /sitemap.xml),
- * validated /api/contact submissions, /api/insights read endpoints, and static SPA assets.
+ * validated /api/contact submissions, and static SPA assets.
  */
 
-import {BUSINESS_SECTORS, INITIAL_INSIGHTS} from '../src/data/kavenridgeData';
+import {BUSINESS_DIVISIONS, ENQUIRY_TYPES} from '../src/data/kavenridgeData';
 
 interface Env {
   ASSETS: {
@@ -51,13 +51,9 @@ export default {
       const headers = new Headers({'Content-Type': 'text/plain; charset=utf-8'});
       applySecurityHeaders(headers);
       return new Response(
-        [
-          'User-agent: *',
-          'Allow: /',
-          'Disallow: /editorial',
-          'Disallow: /api/',
-          `Sitemap: ${origin}/sitemap.xml`,
-        ].join('\n'),
+        ['User-agent: *', 'Allow: /', 'Disallow: /api/', `Sitemap: ${origin}/sitemap.xml`].join(
+          '\n'
+        ),
         {status: 200, headers}
       );
     }
@@ -66,17 +62,15 @@ export default {
       const routes = [
         '/',
         '/about',
-        '/sectors',
+        '/businesses',
         '/solutions',
-        '/approach',
         '/leadership',
-        '/insights',
+        '/partnerships',
         '/contact',
         '/privacy-policy',
         '/terms-of-use',
         '/cookie-policy',
-        ...BUSINESS_SECTORS.map((s) => `/sectors/${s.slug}`),
-        ...INITIAL_INSIGHTS.map((a) => `/insights/${a.slug}`),
+        ...BUSINESS_DIVISIONS.map((d) => `/businesses/${d.slug}`),
       ];
       const xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -87,16 +81,6 @@ export default {
       const headers = new Headers({'Content-Type': 'application/xml; charset=utf-8'});
       applySecurityHeaders(headers);
       return new Response(xml, {status: 200, headers});
-    }
-
-    if (url.pathname === '/api/insights' && request.method === 'GET') {
-      if (env.KAVENRIDGE_STORE) {
-        const stored = await env.KAVENRIDGE_STORE.get('insights');
-        if (stored) {
-          return jsonResponse({articles: JSON.parse(stored)});
-        }
-      }
-      return jsonResponse({articles: INITIAL_INSIGHTS});
     }
 
     if (url.pathname === '/api/contact' && request.method === 'POST') {
@@ -115,6 +99,15 @@ export default {
       const company = typeof body.company === 'string' ? body.company.trim() : '';
       const email = typeof body.email === 'string' ? body.email.trim() : '';
       const country = typeof body.country === 'string' ? body.country.trim() : '';
+      const rawType =
+        typeof body.enquiryType === 'string'
+          ? body.enquiryType.trim()
+          : typeof body.category === 'string'
+          ? body.category.trim()
+          : ENQUIRY_TYPES[0];
+      const enquiryType = ENQUIRY_TYPES.includes(rawType as (typeof ENQUIRY_TYPES)[number])
+        ? rawType
+        : ENQUIRY_TYPES[0];
       const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
       const message = typeof body.message === 'string' ? body.message.trim() : '';
 
@@ -136,7 +129,17 @@ export default {
       if (env.KAVENRIDGE_STORE) {
         await env.KAVENRIDGE_STORE.put(
           `enquiry:${referenceId}`,
-          JSON.stringify({referenceId, fullName, company, email, country, subject, message, submittedAt})
+          JSON.stringify({
+            referenceId,
+            fullName,
+            company,
+            email,
+            country,
+            enquiryType,
+            subject,
+            message,
+            submittedAt,
+          })
         );
       }
 

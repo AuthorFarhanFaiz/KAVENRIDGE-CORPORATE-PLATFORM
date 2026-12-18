@@ -1,7 +1,7 @@
 import React from 'react';
-import {Mail} from 'lucide-react';
+import {Globe, Mail} from 'lucide-react';
 import {useApp} from '../context/AppContext';
-import {BUSINESS_SECTORS, VERIFIED_CONTACT} from '../data/kavenridgeData';
+import {BUSINESS_DIVISIONS, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 import {BrandMark} from './BrandMark';
 
 export const Footer: React.FC = () => {
@@ -27,16 +27,16 @@ export const Footer: React.FC = () => {
               <BrandMark size="md" showSubword />
             </a>
             <p className="text-sm leading-relaxed text-[#525F6E] dark:text-[#8995A3] max-w-sm">
-              KAVENRIDGE GROUP OF INDUSTRIES is an emerging engineering and industrial group
-              structured around electrical engineering, power solutions, renewable energy,
-              industrial automation, and foundational infrastructure.
+              KAVENRIDGE GROUP OF INDUSTRIES is an emerging industrial and engineering group
+              focused on electrical engineering, power systems, renewable energy, industrial
+              automation, and infrastructure development.
             </p>
             <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#0B1B2B] dark:text-[#C4CBD3]">
-              Engineering Strength. Global Progress.
+              {OFFICIAL_CORPORATE.tagline}
             </p>
           </div>
 
-          {/* Navigation Column */}
+          {/* Quick Navigation Column */}
           <div className="lg:col-span-2 space-y-4">
             <h2 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1B2B] dark:text-white">
               Corporation
@@ -45,10 +45,10 @@ export const Footer: React.FC = () => {
               {[
                 {label: 'Home', path: '/'},
                 {label: 'About Us', path: '/about'},
+                {label: 'Our Businesses', path: '/businesses'},
                 {label: 'Solutions', path: '/solutions'},
-                {label: 'Our Approach', path: '/approach'},
                 {label: 'Leadership', path: '/leadership'},
-                {label: 'Insights', path: '/insights'},
+                {label: 'Partnerships', path: '/partnerships'},
                 {label: 'Contact', path: '/contact'},
               ].map((link) => (
                 <li key={link.path}>
@@ -64,54 +64,64 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Business Sectors Column */}
+          {/* Business Divisions Column */}
           <div className="lg:col-span-3 space-y-4">
             <h2 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1B2B] dark:text-white">
-              Business Sectors
+              Our Businesses
             </h2>
             <ul className="space-y-2.5 text-sm">
-              {BUSINESS_SECTORS.map((sector) => (
-                <li key={sector.id}>
+              {BUSINESS_DIVISIONS.map((division) => (
+                <li key={division.id}>
                   <a
-                    href={`/sectors/${sector.slug}`}
-                    onClick={(e) => handleLink(e, `/sectors/${sector.slug}`)}
+                    href={`/businesses/${division.slug}`}
+                    onClick={(e) => handleLink(e, `/businesses/${division.slug}`)}
                     className="text-[#525F6E] dark:text-[#8995A3] hover:text-[#0B1B2B] dark:hover:text-white kr-transition"
                   >
-                    {sector.title}
+                    {division.title}
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact & Channels Column */}
+          {/* Contact & Official Identity Column */}
           <div className="lg:col-span-3 space-y-4">
             <h2 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1B2B] dark:text-white">
-              Corporate Enquiries
+              Corporate Contact
             </h2>
-            <div className="space-y-3 text-sm">
+            <div className="space-y-4 text-sm">
               <div>
                 <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
                   Official Email
                 </p>
                 <a
-                  href={`mailto:${VERIFIED_CONTACT.email}`}
+                  href={`mailto:${OFFICIAL_CORPORATE.email}`}
                   className="inline-flex items-center gap-2 font-medium text-[#0B1B2B] dark:text-white hover:underline break-all"
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{VERIFIED_CONTACT.email}</span>
+                  <span>{OFFICIAL_CORPORATE.email}</span>
                 </a>
               </div>
 
-              <div className="pt-2 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/10 space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3]">
-                  Official Channels
+              <div>
+                <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
+                  Official Digital Platform
                 </p>
+                <a
+                  href={OFFICIAL_CORPORATE.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline break-all"
+                >
+                  <Globe className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{OFFICIAL_CORPORATE.websiteUrl.replace('https://', '')}</span>
+                </a>
+              </div>
+
+              <div className="pt-3 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/10">
                 <p className="text-xs leading-relaxed text-[#525F6E] dark:text-[#8995A3]">
-                  LinkedIn — Corporate profile in preparation.
-                </p>
-                <p className="text-xs leading-relaxed text-[#525F6E] dark:text-[#8995A3]">
-                  X — Official corporate channel in preparation.
+                  Executive Office: {OFFICIAL_CORPORATE.founderName},{' '}
+                  {OFFICIAL_CORPORATE.founderDesignation}.
                 </p>
               </div>
             </div>
@@ -121,7 +131,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Legal Bar */}
         <div className="mt-14 pt-8 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#525F6E] dark:text-[#8995A3]">
           <p>
-            © {currentYear} KAVENRIDGE GROUP OF INDUSTRIES. All rights reserved.
+            © {currentYear} {OFFICIAL_CORPORATE.companyName}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <a
@@ -144,13 +154,6 @@ export const Footer: React.FC = () => {
               className="hover:text-[#0B1B2B] dark:hover:text-white kr-transition"
             >
               Cookie Policy
-            </a>
-            <a
-              href="/editorial"
-              onClick={(e) => handleLink(e, '/editorial')}
-              className="hover:text-[#0B1B2B] dark:hover:text-white kr-transition"
-            >
-              Editorial Portal
             </a>
           </div>
         </div>

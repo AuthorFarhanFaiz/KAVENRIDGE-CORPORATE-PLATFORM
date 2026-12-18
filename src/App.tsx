@@ -1,44 +1,39 @@
 import React from 'react';
 import {AppProvider, useApp} from './context/AppContext';
-import {BUSINESS_SECTORS} from './data/kavenridgeData';
+import {BUSINESS_DIVISIONS} from './data/kavenridgeData';
 import {Header} from './components/Header';
 import {Footer} from './components/Footer';
 import {HomePage} from './pages/HomePage';
 import {AboutPage} from './pages/AboutPage';
-import {SectorsPage} from './pages/SectorsPage';
-import {SectorDetailPage} from './pages/SectorDetailPage';
+import {BusinessesPage} from './pages/BusinessesPage';
+import {BusinessDetailPage} from './pages/BusinessDetailPage';
 import {SolutionsPage} from './pages/SolutionsPage';
-import {ApproachPage} from './pages/ApproachPage';
 import {LeadershipPage} from './pages/LeadershipPage';
-import {InsightsPage} from './pages/InsightsPage';
-import {InsightDetailPage} from './pages/InsightDetailPage';
+import {PartnershipsPage} from './pages/PartnershipsPage';
 import {ContactPage} from './pages/ContactPage';
-import {EditorialPage} from './pages/EditorialPage';
 import {LegalPage} from './pages/LegalPage';
 import {NotFoundPage} from './pages/NotFoundPage';
 
 const RouteView: React.FC = () => {
-  const {path, insights} = useApp();
+  const {path} = useApp();
 
   if (path === '/') return <HomePage />;
   if (path === '/about') return <AboutPage />;
-  if (path === '/sectors') return <SectorsPage />;
+  if (path === '/businesses' || path === '/sectors') return <BusinessesPage />;
+  if (path.startsWith('/businesses/')) {
+    const slug = path.replace('/businesses/', '');
+    const division = BUSINESS_DIVISIONS.find((d) => d.slug === slug);
+    return division ? <BusinessDetailPage division={division} /> : <NotFoundPage />;
+  }
   if (path.startsWith('/sectors/')) {
     const slug = path.replace('/sectors/', '');
-    const sector = BUSINESS_SECTORS.find((s) => s.slug === slug);
-    return sector ? <SectorDetailPage sector={sector} /> : <NotFoundPage />;
+    const division = BUSINESS_DIVISIONS.find((d) => d.slug === slug);
+    return division ? <BusinessDetailPage division={division} /> : <NotFoundPage />;
   }
   if (path === '/solutions') return <SolutionsPage />;
-  if (path === '/approach') return <ApproachPage />;
   if (path === '/leadership') return <LeadershipPage />;
-  if (path === '/insights') return <InsightsPage />;
-  if (path.startsWith('/insights/')) {
-    const slug = path.replace('/insights/', '');
-    const article = insights.find((a) => a.slug === slug);
-    return article ? <InsightDetailPage article={article} /> : <NotFoundPage />;
-  }
+  if (path === '/partnerships') return <PartnershipsPage />;
   if (path === '/contact') return <ContactPage />;
-  if (path === '/editorial') return <EditorialPage />;
   if (path === '/privacy-policy') return <LegalPage type="privacy" />;
   if (path === '/terms-of-use') return <LegalPage type="terms" />;
   if (path === '/cookie-policy') return <LegalPage type="cookies" />;

@@ -23,7 +23,7 @@ export const NotFoundPage: React.FC = () => {
           </h1>
           <p className="text-base text-[#525F6E] dark:text-[#8995A3]">
             The URL may have changed or is unavailable. Return to the main corporate overview or
-            explore our six business sectors.
+            explore our five business divisions.
           </p>
           <div className="pt-2 flex flex-wrap gap-4">
             <a
@@ -38,14 +38,14 @@ export const NotFoundPage: React.FC = () => {
               <span>Return to Home</span>
             </a>
             <a
-              href="/sectors"
+              href="/businesses"
               onClick={(e) => {
                 e.preventDefault();
-                navigate('/sectors');
+                navigate('/businesses');
               }}
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold border border-[#DCE2E8] dark:border-[#C4CBD3]/25 text-[#0B1B2B] dark:text-white hover:bg-[#F4F6F8] dark:hover:bg-[#1C2632] kr-transition"
             >
-              <span>Business Sectors</span>
+              <span>Our Businesses</span>
             </a>
           </div>
         </div>

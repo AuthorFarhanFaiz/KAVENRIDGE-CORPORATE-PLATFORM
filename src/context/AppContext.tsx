@@ -1,5 +1,4 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import {INITIAL_INSIGHTS, InsightArticle} from '../data/kavenridgeData';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -8,18 +7,19 @@ interface AppContextValue {
   navigate: (to: string) => void;
   theme: ThemeMode;
   toggleTheme: () => void;
-  insights: InsightArticle[];
-  insightsLoading: boolean;
-  refreshInsights: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
+function normalizeRoute(rawUrl: string): string {
+  const clean = rawUrl.split('?')[0].split('#')[0] || '/';
+  return clean.length > 1 && clean.endsWith('/') ? clean.slice(0, -1) : clean;
+}
+
 export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) => {
-  const [path, setPath] = useState<string>(() => {
-    const raw = window.location.pathname || '/';
-    return raw.length > 1 && raw.endsWith('/') ? raw.slice(0, -1) : raw;
-  });
+  const [path, setPath] = useState<string>(() =>
+    normalizeRoute(window.location.pathname || '/')
+  );
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
@@ -32,9 +32,6 @@ export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) =
     }
     return 'dark';
   });
-
-  const [insights, setInsights] = useState<InsightArticle[]>(INITIAL_INSIGHTS);
-  const [insightsLoading, setInsightsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -56,9 +53,7 @@ export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) =
 
   useEffect(() => {
     const onPopState = () => {
-      const raw = window.location.pathname || '/';
-      const normalized = raw.length > 1 && raw.endsWith('/') ? raw.slice(0, -1) : raw;
-      setPath(normalized);
+      setPath(normalizeRoute(window.location.pathname || '/'));
       window.scrollTo({top: 0, behavior: 'auto'});
     };
     window.addEventListener('popstate', onPopState);
@@ -67,12 +62,12 @@ export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) =
 
   const navigate = useCallback(
     (to: string) => {
-      const normalized = to.length > 1 && to.endsWith('/') ? to.slice(0, -1) : to;
-      if (normalized === path) {
+      const normalized = normalizeRoute(to);
+      if (normalized === path && to === path) {
         window.scrollTo({top: 0, behavior: 'smooth'});
         return;
       }
-      window.history.pushState({}, '', normalized);
+      window.history.pushState({}, '', to);
       setPath(normalized);
       window.scrollTo({top: 0, behavior: 'auto'});
     },
@@ -83,29 +78,6 @@ export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) =
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const refreshInsights = useCallback(async () => {
-    setInsightsLoading(true);
-    try {
-      const res = await fetch('/api/insights', {
-        headers: {Accept: 'application/json'},
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {articles?: InsightArticle[]};
-        if (Array.isArray(data.articles) && data.articles.length > 0) {
-          setInsights(data.articles);
-        }
-      }
-    } catch {
-      // Keep bundled articles when offline or in static preview
-    } finally {
-      setInsightsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refreshInsights();
-  }, [refreshInsights]);
-
   return (
     <AppContext.Provider
       value={{
@@ -113,9 +85,6 @@ export const AppProvider: React.FC<{children: React.ReactNode}> = ({children}) =
         navigate,
         theme,
         toggleTheme,
-        insights,
-        insightsLoading,
-        refreshInsights,
       }}
     >
       {children}
