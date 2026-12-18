@@ -9,16 +9,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,11 +29,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +147,30 @@ fun LeadershipScreen(onNavigateContact: () -> Unit) {
 fun InsightsScreen() {
     val colors = MaterialTheme.colorScheme
     val sharp = RoundedCornerShape(2.dp)
+    val scope = rememberCoroutineScope()
+
+    var articles by remember { mutableStateOf(KavenridgeRepository.insights) }
+    var isLoading by remember { mutableStateOf(true) }
+    var syncNotice by remember { mutableStateOf<String?>(null) }
     var selectedArticle by remember { mutableStateOf<InsightItem?>(null) }
+
+    fun loadRemoteInsights() {
+        isLoading = true
+        syncNotice = null
+        scope.launch {
+            val result = KavenridgeRepository.fetchInsights()
+            isLoading = false
+            result.onSuccess { list ->
+                articles = list
+            }.onFailure {
+                syncNotice = "Showing offline corporate briefings. Tap retry to refresh from website."
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        loadRemoteInsights()
+    }
 
     if (selectedArticle != null) {
         val article = selectedArticle!!
@@ -202,20 +230,66 @@ fun InsightsScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(
-                text = "INSIGHTS & INDUSTRY KNOWLEDGE",
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "Technical Briefings",
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.onSurface
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "INSIGHTS & INDUSTRY KNOWLEDGE",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Technical Briefings",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.onSurface
+                    )
+                }
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = colors.primary
+                    )
+                }
+            }
+
+            if (syncNotice != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.surface,
+                    shape = sharp,
+                    border = BorderStroke(1.dp, colors.outline)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = syncNotice!!,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "Retry",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurface,
+                            modifier = Modifier
+                                .padding(start = 12.dp)
+                                .clickable { loadRemoteInsights() }
+                        )
+                    }
+                }
+            }
         }
 
-        items(KavenridgeRepository.insights) { article ->
+        items(articles) { article ->
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -292,6 +366,13 @@ fun ContactScreen() {
         }
     }
 
+    fun openExternalWebsite(path: String = "") {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${KavenridgeRepository.WEBSITE_URL}$path"))
+        if (intent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(intent)
+        }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -320,7 +401,7 @@ fun ContactScreen() {
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = "Official Corporate Email",
@@ -330,14 +411,24 @@ fun ContactScreen() {
                     Text(
                         text = KavenridgeRepository.CONTACT_EMAIL,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = colors.onBackground
+                        color = colors.onBackground,
+                        modifier = Modifier.clickable { openDirectEmailClient() }
                     )
-                    OutlinedButton(
-                        onClick = { openDirectEmailClient() },
-                        shape = sharp,
-                        border = BorderStroke(1.dp, colors.outline)
-                    ) {
-                        Text("Compose Email Directly", color = colors.onSurface)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(
+                            onClick = { openDirectEmailClient() },
+                            shape = sharp,
+                            border = BorderStroke(1.dp, colors.outline)
+                        ) {
+                            Text("Compose Email", color = colors.onSurface)
+                        }
+                        OutlinedButton(
+                            onClick = { openExternalWebsite() },
+                            shape = sharp,
+                            border = BorderStroke(1.dp, colors.outline)
+                        ) {
+                            Text("Open Website ↗", color = colors.onSurface)
+                        }
                     }
                 }
             }
@@ -413,8 +504,8 @@ fun ContactScreen() {
                             statusText = "Please enter a valid business email address."
                             return@Button
                         }
-                        if (subject.trim().length < 4 || message.trim().length < 20) {
-                            statusText = "Please provide a subject and at least 20 characters in your message."
+                        if (country.trim().length < 2 || subject.trim().length < 4 || message.trim().length < 20) {
+                            statusText = "Please provide country, subject, and at least 20 characters in your message."
                             return@Button
                         }
                         submitting = true
@@ -431,21 +522,43 @@ fun ContactScreen() {
                             )
                             submitting = false
                             result.onSuccess { ref ->
-                                statusText = "Enquiry submitted securely (Reference: $ref)."
+                                statusText = "Enquiry submitted securely to KAVENRIDGE (Reference: $ref)."
+                                fullName = ""
+                                company = ""
+                                email = ""
+                                country = ""
+                                subject = ""
+                                message = ""
                             }.onFailure { err ->
-                                if (err.message == "API_NOT_CONFIGURED") {
-                                    openDirectEmailClient()
-                                } else {
-                                    statusText = "Could not reach API server. Opening email client for ${KavenridgeRepository.CONTACT_EMAIL}."
-                                    openDirectEmailClient()
-                                }
+                                statusText =
+                                    "${err.message ?: "Unable to submit online."} You may tap Compose Email to send directly to ${KavenridgeRepository.CONTACT_EMAIL}."
                             }
                         }
                     }
                 ) {
                     Text(
-                        text = if (submitting) "Sending..." else "Submit Enquiry",
+                        text = if (submitting) "Submitting..." else "Submit Enquiry",
                         fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "Privacy Policy ↗",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.clickable { openExternalWebsite("/privacy-policy") }
+                    )
+                    Text(
+                        text = "Terms of Use ↗",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.clickable { openExternalWebsite("/terms-of-use") }
                     )
                 }
             }

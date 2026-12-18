@@ -23,6 +23,13 @@ data class SolutionArea(
     val description: String
 )
 
+data class ApproachStage(
+    val index: String,
+    val title: String,
+    val summary: String,
+    val deliverables: List<String>
+)
+
 data class InsightItem(
     val title: String,
     val category: String,
@@ -41,6 +48,7 @@ data class LeadershipRole(
 
 object KavenridgeRepository {
     const val CONTACT_EMAIL = BuildConfig.CONTACT_EMAIL
+    const val WEBSITE_URL = BuildConfig.WEBSITE_URL
     const val TAGLINE = "Engineering Strength. Global Progress."
     const val HERO_COPY =
         "KAVENRIDGE GROUP OF INDUSTRIES is an emerging engineering and industrial group focused on energy, power, infrastructure and industrial technologies. We aim to build meaningful industrial capabilities through engineering excellence, innovation and strategic partnerships."
@@ -124,6 +132,51 @@ object KavenridgeRepository {
         SolutionArea("07", "Industrial Technology Integration", "Systems Integration", "Selective integration of field-proven industrial equipment alongside OEM partners.")
     )
 
+    val approachStages = listOf(
+        ApproachStage(
+            "01",
+            "Understanding Requirements",
+            "Structured listening to define operational objectives, load profiles, site constraints, and capital priorities before proposing any architecture.",
+            listOf("Operational and load requirement brief", "Constraint identification", "Performance alignment")
+        ),
+        ApproachStage(
+            "02",
+            "Engineering Assessment",
+            "Objective evaluation of existing infrastructure, grid conditions, environmental parameters, and technical feasibility.",
+            listOf("Technical feasibility and risk matrix", "Electrical-civil interface review", "Capacity benchmarks")
+        ),
+        ApproachStage(
+            "03",
+            "Technical Planning",
+            "Clear engineering specifications, single-line architectures, control philosophies, and realistic execution sequencing.",
+            listOf("System architecture specifications", "Partner qualification criteria", "Phased commissioning roadmap")
+        ),
+        ApproachStage(
+            "04",
+            "Solution Development",
+            "Coordinated engineering assembly with qualified manufacturers prioritizing maintainability and long-term spares availability.",
+            listOf("Coordinated schematics", "Factory acceptance criteria", "Operator training plans")
+        ),
+        ApproachStage(
+            "05",
+            "Quality & Safety Considerations",
+            "Electrical safety, lockout/tagout discipline, protection coordination, and compliance with applicable codes remain non-negotiable.",
+            listOf("Safety-by-design hazard review", "QA inspection checkpoints", "Protection coordination")
+        ),
+        ApproachStage(
+            "06",
+            "Strategic Execution",
+            "Transparent accountability, milestone verification, and coordinated commissioning for reliable system transition.",
+            listOf("Milestone supervision framework", "Testing and commissioning protocols", "As-built documentation")
+        ),
+        ApproachStage(
+            "07",
+            "Continuous Improvement",
+            "Post-deployment monitoring, preventive maintenance feedback, and energy performance reviews over multi-decade lifecycles.",
+            listOf("Reliability review cycles", "Preventive maintenance optimization", "Efficiency roadmaps")
+        )
+    )
+
     val principles = listOf(
         "Engineering Excellence",
         "Technical Integrity",
@@ -191,6 +244,57 @@ object KavenridgeRepository {
             )
         )
     )
+
+    suspend fun fetchInsights(): Result<List<InsightItem>> = withContext(Dispatchers.IO) {
+        val baseUrl = BuildConfig.API_BASE_URL.trimEnd('/')
+        if (baseUrl.isBlank()) {
+            return@withContext Result.success(insights)
+        }
+        return@withContext try {
+            val url = URL("$baseUrl/api/insights")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("Accept", "application/json")
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            conn.disconnect()
+            if (code !in 200..299) {
+                return@withContext Result.failure(IllegalStateException("HTTP $code from Insights service"))
+            }
+            val json = JSONObject(body)
+            val arr = json.optJSONArray("articles") ?: return@withContext Result.success(insights)
+            val parsed = buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    val paragraphsJson = obj.optJSONArray("body")
+                    val paragraphs = buildList {
+                        if (paragraphsJson != null) {
+                            for (j in 0 until paragraphsJson.length()) {
+                                add(paragraphsJson.optString(j))
+                            }
+                        }
+                    }
+                    add(
+                        InsightItem(
+                            title = obj.optString("title"),
+                            category = obj.optString("category"),
+                            publishedAt = obj.optString("publishedAt"),
+                            readTime = obj.optString("readTime"),
+                            excerpt = obj.optString("excerpt"),
+                            body = paragraphs
+                        )
+                    )
+                }
+            }
+            Result.success(if (parsed.isNotEmpty()) parsed else insights)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun submitContactEnquiry(
         fullName: String,

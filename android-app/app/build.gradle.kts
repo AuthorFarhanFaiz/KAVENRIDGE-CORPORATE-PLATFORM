@@ -24,12 +24,11 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        // Configure your Cloudflare Workers / corporate API origin before release builds
-        buildConfigField(
-            "String",
-            "API_BASE_URL",
-            "\"${System.getenv("KAVENRIDGE_API_BASE_URL") ?: ""}\""
-        )
+        val apiOrigin = System.getenv("KAVENRIDGE_API_BASE_URL")
+            ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
+
+        buildConfigField("String", "API_BASE_URL", "\"$apiOrigin\"")
+        buildConfigField("String", "WEBSITE_URL", "\"https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev\"")
         buildConfigField("String", "CONTACT_EMAIL", "\"kavenridge.group@gmail.com\"")
     }
 
@@ -92,6 +91,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

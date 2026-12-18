@@ -1,41 +1,74 @@
-# KAVENRIDGE GROUP OF INDUSTRIES — Native Android Application (Kotlin + Jetpack Compose)
+# KAVENRIDGE GROUP OF INDUSTRIES — Native Android Application
 
-This standalone native Android project delivers the mobile experience for **KAVENRIDGE GROUP OF INDUSTRIES** using Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
+Official native Android application for **KAVENRIDGE GROUP OF INDUSTRIES**, built with **Kotlin**, **Jetpack Compose**, and **Material 3**, connected to the live corporate platform at `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev`.
 
-## Architecture & Branding
-- **Package Name**: `com.kavenridge.group`
-- **Visual System**: Dark Mode default (`#071321` Midnight Navy, `#0B1B2B` Deep Corporate Navy, `#1C2632` Graphite, `#C4CBD3` Metallic Silver) with full Light Mode support (`#FFFFFF`, `#F4F6F8`, `#DCE2E8`).
-- **Sections Included**: Home, About Us, Business Sectors, Solutions, Leadership, Insights, and Contact (`kavenridge.group@gmail.com` direct mailto + optional HTTPS API submission).
-- **Security Controls**: Cleartext HTTP disabled (`network_security_config.xml`), device/cloud backups disabled (`allowBackup="false"`), R8 code shrinking enabled in `release` builds.
+## Features & Architecture
+- **Package ID**: `com.kavenridge.group` (`minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`)
+- **Branding**: Official KAVENRIDGE geometric vector emblem (`KavenridgeLogo.kt`), Midnight Navy (`#071321`), Deep Corporate Navy (`#0B1B2B`), Graphite (`#1C2632`), Metallic Silver (`#C4CBD3`), plus designed Light Mode (`#FFFFFF`, `#F4F6F8`).
+- **Sections**: Home, About Us, Business Sectors, Solutions, Our Approach, Leadership, Insights (live sync from `/api/insights` with offline fallback & retry), and Contact (`kavenridge.group@gmail.com` direct email intent + HTTPS `/api/contact` submission).
+- **Adaptive Layouts**: Bottom navigation bar on smartphones and `NavigationRail` + two-column grids on tablets (`>= 600dp`).
+- **Splash Screen & Adaptive Icons**: Android 12+ `SplashScreen` API (`Theme.Kavenridge.Splash`) and Midnight Navy adaptive vector launcher icons.
+- **Security**: HTTPS-only (`cleartextTrafficPermitted="false"`), backups disabled (`allowBackup="false"`), R8 code shrinking + log stripping enabled in release builds.
 
-## Build Instructions
+---
 
-### 1. Open in Android Studio
-Open the `/android-app` folder directly in Android Studio (Ladybug / 2024.2+ or newer with JDK 17). Let Gradle sync dependencies.
+## Separating Into GitHub Repository `KAVENRIDGE-ANDROID-APP`
+Push only the `/android-app` folder contents to your separate GitHub repository:
 
-### 2. Debug APK (Testing on Device)
 ```bash
 cd android-app
-./gradlew assembleDebug
+git init -b main
+git add .
+git commit -m "Initial native Android app for KAVENRIDGE GROUP OF INDUSTRIES"
+git remote add origin https://github.com/AuthorFarhanFaiz/KAVENRIDGE-ANDROID-APP.git
+git push -u origin main
 ```
-Output APK: `android-app/app/build/outputs/apk/debug/app-debug.apk`
 
-### 3. Generate Release Keystore (First Time Only)
+Once pushed, the included `.github/workflows/android-release.yml` workflow will automatically build `app-debug.apk` (and signed release APK/AAB once signing secrets are added).
+
+---
+
+## Building Locally in Android Studio / Gradle
+
+### 1. Open Project
+Open `/android-app` in **Android Studio** (JDK 17, Android SDK 35) and allow Gradle sync to complete.
+
+### 2. Build Debug APK
 ```bash
+# Using Android Studio Terminal or local Gradle 8.10.2
+gradle assembleDebug
+```
+Output: `app/build/outputs/apk/debug/app-debug.apk`
+
+### 3. Generate Signing Keystore (First Time Only)
+```bash
+mkdir -p app/release
 keytool -genkeypair -v \
-  -keystore android-app/app/release/kavenridge-release.jks \
+  -keystore app/release/kavenridge-release.jks \
   -keyalg RSA -keysize 4096 -validity 10000 \
   -alias kavenridge_release
 ```
-Copy `android-app/keystore.properties.example` to `android-app/keystore.properties` and enter your keystore credentials (keep `keystore.properties` and `.jks` files out of Git!).
+Copy `keystore.properties.example` to `keystore.properties` and enter your passwords. Never commit `keystore.properties` or `.jks` files.
 
-### 4. Build Signed Release APK & Play Store App Bundle (AAB)
+### 4. Build Signed Release APK & Google Play App Bundle (`.aab`)
 ```bash
-cd android-app
-export KAVENRIDGE_API_BASE_URL="https://your-kavenridge-domain.workers.dev"
-./gradlew assembleRelease   # Signed Release APK
-./gradlew bundleRelease     # Signed Android App Bundle (.aab) for Google Play Store
+gradle assembleRelease bundleRelease
 ```
 Outputs:
-- Signed APK: `android-app/app/build/outputs/apk/release/app-release.apk`
-- Play Store AAB: `android-app/app/build/outputs/bundle/release/app-release.aab`
+- Signed APK: `app/build/outputs/apk/release/app-release.apk`
+- Google Play Bundle: `app/build/outputs/bundle/release/app-release.aab`
+
+---
+
+## Installing the APK on Android Devices
+- **Via USB (ADB)**:
+  ```bash
+  adb install -r app/build/outputs/apk/release/app-release.apk
+  ```
+- **Direct Device Install**: Transfer `app-release.apk` to an Android device, tap to open, and allow installation from the file manager when prompted.
+
+## Google Play Store Publishing Checklist
+1. Enroll in Google Play Console and create the app (`com.kavenridge.group`).
+2. Upload `app/build/outputs/bundle/release/app-release.aab` to an Internal / Closed Testing track with Play App Signing enabled.
+3. Provide store listing graphics (512x512 icon, 1024x500 feature graphic, phone and tablet screenshots).
+4. Set Privacy Policy URL to `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/privacy-policy` and complete the Data Safety declaration (contact form fields submitted voluntarily for business correspondence only).
