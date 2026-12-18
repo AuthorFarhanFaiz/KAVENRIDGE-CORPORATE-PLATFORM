@@ -248,6 +248,15 @@ async function startServer(): Promise<void> {
     res.download(zipPath, 'KAVENRIDGE-X-BRAND-KIT.zip');
   });
 
+  app.get('/downloads/KAVENRIDGE-YOUTUBE-BRAND-KIT.zip', (_req, res) => {
+    const zipPath = resolveDataFile('KAVENRIDGE-YOUTUBE-BRAND-KIT.zip');
+    if (!fs.existsSync(zipPath)) {
+      res.status(404).json({error: 'YouTube brand kit archive not available.'});
+      return;
+    }
+    res.download(zipPath, 'KAVENRIDGE-YOUTUBE-BRAND-KIT.zip');
+  });
+
   // Frontend middleware (Vite in dev, static dist/ in prod)
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

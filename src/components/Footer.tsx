@@ -120,16 +120,26 @@ export const Footer: React.FC = () => {
 
               <div>
                 <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
-                  Official X (Twitter)
+                  Official Channels
                 </p>
-                <a
-                  href={OFFICIAL_CORPORATE.xUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline"
-                >
-                  <span>{OFFICIAL_CORPORATE.xHandle}</span>
-                </a>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3]">
+                  <a
+                    href={OFFICIAL_CORPORATE.xUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    X ({OFFICIAL_CORPORATE.xHandle})
+                  </a>
+                  <a
+                    href={OFFICIAL_CORPORATE.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    YouTube ({OFFICIAL_CORPORATE.youtubeHandle})
+                  </a>
+                </div>
               </div>
 
               <div className="pt-3 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/10">

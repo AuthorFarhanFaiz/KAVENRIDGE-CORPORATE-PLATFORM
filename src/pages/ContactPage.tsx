@@ -233,16 +233,26 @@ export const ContactPage: React.FC = () => {
 
                 <div className="pt-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-2">
                   <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
-                    Official X (Twitter)
+                    Official Corporate Channels
                   </p>
-                  <a
-                    href={OFFICIAL_CORPORATE.xUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline"
-                  >
-                    <span>{OFFICIAL_CORPORATE.xHandle}</span>
-                  </a>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3]">
+                    <a
+                      href={OFFICIAL_CORPORATE.xUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      X — {OFFICIAL_CORPORATE.xHandle}
+                    </a>
+                    <a
+                      href={OFFICIAL_CORPORATE.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      YouTube — {OFFICIAL_CORPORATE.youtubeHandle}
+                    </a>
+                  </div>
                 </div>
               </div>
 

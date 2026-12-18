@@ -51,6 +51,8 @@ export const OFFICIAL_CORPORATE = {
   websiteUrl: 'https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev',
   xHandle: '@KavenridgeGroup',
   xUrl: 'https://x.com/KavenridgeGroup',
+  youtubeHandle: '@kavenridge_group',
+  youtubeUrl: 'https://youtube.com/@kavenridge_group',
 } as const;
 
 export const HERO_VISUAL = {
