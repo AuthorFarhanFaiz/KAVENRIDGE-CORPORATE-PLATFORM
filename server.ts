@@ -239,6 +239,15 @@ async function startServer(): Promise<void> {
     res.download(zipPath, 'KAVENRIDGE-ANDROID-APP.zip');
   });
 
+  app.get('/downloads/KAVENRIDGE-X-BRAND-KIT.zip', (_req, res) => {
+    const zipPath = resolveDataFile('KAVENRIDGE-X-BRAND-KIT.zip');
+    if (!fs.existsSync(zipPath)) {
+      res.status(404).json({error: 'X brand kit archive not available.'});
+      return;
+    }
+    res.download(zipPath, 'KAVENRIDGE-X-BRAND-KIT.zip');
+  });
+
   // Frontend middleware (Vite in dev, static dist/ in prod)
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

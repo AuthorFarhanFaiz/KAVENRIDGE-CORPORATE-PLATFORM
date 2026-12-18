@@ -49,6 +49,8 @@ export const OFFICIAL_CORPORATE = {
   founderDesignation: 'Founder & Chief Executive Officer',
   email: 'kavenridge.group@gmail.com',
   websiteUrl: 'https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev',
+  xHandle: '@KavenridgeGroup',
+  xUrl: 'https://x.com/KavenridgeGroup',
 } as const;
 
 export const HERO_VISUAL = {

@@ -118,6 +118,20 @@ export const Footer: React.FC = () => {
                 </a>
               </div>
 
+              <div>
+                <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
+                  Official X (Twitter)
+                </p>
+                <a
+                  href={OFFICIAL_CORPORATE.xUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline"
+                >
+                  <span>{OFFICIAL_CORPORATE.xHandle}</span>
+                </a>
+              </div>
+
               <div className="pt-3 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/10">
                 <p className="text-xs leading-relaxed text-[#525F6E] dark:text-[#8995A3]">
                   Executive Office: {OFFICIAL_CORPORATE.founderName},{' '}

@@ -230,6 +230,20 @@ export const ContactPage: React.FC = () => {
                     <span>{OFFICIAL_CORPORATE.websiteUrl.replace('https://', '')}</span>
                   </a>
                 </div>
+
+                <div className="pt-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-2">
+                  <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
+                    Official X (Twitter)
+                  </p>
+                  <a
+                    href={OFFICIAL_CORPORATE.xUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline"
+                  >
+                    <span>{OFFICIAL_CORPORATE.xHandle}</span>
+                  </a>
+                </div>
               </div>
 
               <div className="space-y-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 pt-8">
