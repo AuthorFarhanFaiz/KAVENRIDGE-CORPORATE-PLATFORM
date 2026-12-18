@@ -1,0 +1,486 @@
+import React, {useState} from 'react';
+import {AlertCircle, CheckCircle2, Mail, Send} from 'lucide-react';
+import {VERIFIED_CONTACT} from '../data/kavenridgeData';
+import {SeoHead} from '../components/SeoHead';
+
+const ENQUIRY_CATEGORIES = [
+  'General Business Enquiries',
+  'Engineering Enquiries',
+  'Strategic Partnerships',
+  'Investor & Business Development',
+  'Careers & Professional Opportunities',
+] as const;
+
+interface ContactFormState {
+  fullName: string;
+  company: string;
+  email: string;
+  country: string;
+  category: string;
+  subject: string;
+  message: string;
+  website_url: string; // Honeypot field
+}
+
+type FieldErrors = Partial<Record<keyof ContactFormState, string>>;
+
+export const ContactPage: React.FC = () => {
+  const [formStartedAt] = useState<number>(() => Date.now());
+  const [form, setForm] = useState<ContactFormState>({
+    fullName: '',
+    company: '',
+    email: '',
+    country: '',
+    category: ENQUIRY_CATEGORIES[0],
+    subject: '',
+    message: '',
+    website_url: '',
+  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    referenceId: string;
+    submittedAt: string;
+  } | null>(null);
+
+  const validate = (): FieldErrors => {
+    const next: FieldErrors = {};
+    if (form.fullName.trim().length < 2) {
+      next.fullName = 'Please enter your full name (at least 2 characters).';
+    }
+    if (form.company.trim().length < 2) {
+      next.company = 'Please enter your company or organization name.';
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!emailRegex.test(form.email.trim())) {
+      next.email = 'Please enter a valid business email address.';
+    }
+    if (form.country.trim().length < 2) {
+      next.country = 'Please specify your country or region.';
+    }
+    if (!ENQUIRY_CATEGORIES.includes(form.category as (typeof ENQUIRY_CATEGORIES)[number])) {
+      next.category = 'Please select an enquiry category.';
+    }
+    if (form.subject.trim().length < 4) {
+      next.subject = 'Please provide a brief subject (at least 4 characters).';
+    }
+    if (form.message.trim().length < 20) {
+      next.message = 'Please provide at least 20 characters describing your enquiry.';
+    }
+    return next;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitError(null);
+    const validationErrors = validate();
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({
+          ...form,
+          formStartedAt,
+        }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        referenceId?: string;
+        submittedAt?: string;
+      };
+      if (!res.ok) {
+        setSubmitError(data.error || 'Unable to submit your enquiry. Please try again.');
+        return;
+      }
+      setConfirmation({
+        referenceId: data.referenceId || 'KR-RECEIVED',
+        submittedAt: data.submittedAt || new Date().toISOString(),
+      });
+      setForm({
+        fullName: '',
+        company: '',
+        email: '',
+        country: '',
+        category: ENQUIRY_CATEGORIES[0],
+        subject: '',
+        message: '',
+        website_url: '',
+      });
+      setErrors({});
+    } catch {
+      setSubmitError(
+        `Network error while submitting your enquiry. You may also contact us directly at ${VERIFIED_CONTACT.email}.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const updateField = (field: keyof ContactFormState, value: string) => {
+    setForm((prev) => ({...prev, [field]: value}));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const copy = {...prev};
+        delete copy[field];
+        return copy;
+      });
+    }
+  };
+
+  return (
+    <>
+      <SeoHead
+        title="Contact"
+        description="Contact KAVENRIDGE GROUP OF INDUSTRIES for general business enquiries, engineering collaborations, strategic partnerships, investor relations, or career opportunities."
+        path="/contact"
+      />
+
+      <section className="bg-[#071321] text-white py-20 lg:py-24 border-b border-[#C4CBD3]/15">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 space-y-5">
+          <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#8995A3]">
+            Contact KAVENRIDGE
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight max-w-3xl leading-tight">
+            Corporate & Engineering Enquiries
+          </h1>
+          <p className="text-base sm:text-lg text-[#C4CBD3] max-w-2xl leading-relaxed">
+            Connect with KAVENRIDGE GROUP OF INDUSTRIES regarding general business matters,
+            engineering discussions, strategic partnerships, business development, or
+            professional opportunities.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-16 lg:py-24 bg-white dark:bg-[#071321]">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left Info Column */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="p-8 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-5">
+                <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#525F6E] dark:text-[#8995A3]">
+                  Direct Communication
+                </p>
+                <h2 className="font-display text-2xl font-semibold text-[#0B1B2B] dark:text-white">
+                  Official Corporate Email
+                </h2>
+                <p className="text-sm leading-relaxed text-[#525F6E] dark:text-[#8995A3]">
+                  All formal business, engineering, partnership, and career correspondence may be
+                  directed to our verified corporate address.
+                </p>
+                <a
+                  href={`mailto:${VERIFIED_CONTACT.email}`}
+                  className="inline-flex items-center gap-3 px-5 py-3 text-sm font-semibold bg-[#0B1B2B] text-white hover:bg-[#1C2632] dark:bg-white dark:text-[#071321] dark:hover:bg-[#C4CBD3] kr-transition break-all"
+                >
+                  <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{VERIFIED_CONTACT.email}</span>
+                </a>
+              </div>
+
+              <div className="space-y-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 pt-8">
+                <h2 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
+                  Enquiry Channels
+                </h2>
+                <ul className="space-y-3 text-sm text-[#525F6E] dark:text-[#8995A3]">
+                  <li>• General Business Enquiries</li>
+                  <li>• Engineering & Technical Enquiries</li>
+                  <li>• Strategic Partnerships & OEM Alliances</li>
+                  <li>• Investor & Business Development Enquiries</li>
+                  <li>• Careers & Professional Opportunities</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Right Form Column */}
+            <div className="lg:col-span-7">
+              {confirmation ? (
+                <div
+                  role="status"
+                  className="p-8 lg:p-10 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/25 space-y-5"
+                >
+                  <div className="flex items-center gap-3 text-[#0B1B2B] dark:text-white">
+                    <CheckCircle2 className="w-6 h-6 shrink-0" aria-hidden="true" />
+                    <h2 className="font-display text-2xl font-semibold">
+                      Enquiry Received
+                    </h2>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#1C2632] dark:text-[#C4CBD3]">
+                    Thank you for contacting KAVENRIDGE GROUP OF INDUSTRIES. Your enquiry has
+                    been recorded securely for review by our corporate desk.
+                  </p>
+                  <div className="p-4 bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 text-xs space-y-1">
+                    <p className="text-[#525F6E] dark:text-[#8995A3]">
+                      Reference Number:{' '}
+                      <span className="font-mono-tech font-medium text-[#0B1B2B] dark:text-white">
+                        {confirmation.referenceId}
+                      </span>
+                    </p>
+                    <p className="text-[#525F6E] dark:text-[#8995A3]">
+                      Direct follow-up:{' '}
+                      <a
+                        href={`mailto:${VERIFIED_CONTACT.email}?subject=${encodeURIComponent(
+                          `Enquiry Reference ${confirmation.referenceId}`
+                        )}`}
+                        className="underline text-[#0B1B2B] dark:text-white"
+                      >
+                        {VERIFIED_CONTACT.email}
+                      </a>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmation(null)}
+                    className="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] border border-[#DCE2E8] dark:border-[#C4CBD3]/25 text-[#0B1B2B] dark:text-white hover:bg-white dark:hover:bg-[#1C2632] kr-transition"
+                  >
+                    Submit Another Enquiry
+                  </button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="p-8 lg:p-10 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-6"
+                >
+                  <div className="space-y-1">
+                    <h2 className="font-display text-2xl font-semibold text-[#0B1B2B] dark:text-white">
+                      Send an Enquiry
+                    </h2>
+                    <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
+                      All fields marked with * are required. Minimal personal data is collected
+                      solely to respond to your correspondence.
+                    </p>
+                  </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="p-4 bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-500/40 flex items-start gap-3 text-sm text-red-900 dark:text-red-200"
+                    >
+                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
+                  {/* Honeypot field hidden from legitimate users */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="website_url">Website</label>
+                    <input
+                      id="website_url"
+                      name="website_url"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website_url}
+                      onChange={(e) => updateField('website_url', e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="fullName"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Full Name *
+                      </label>
+                      <input
+                        id="fullName"
+                        type="text"
+                        required
+                        aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? 'err-fullName' : undefined}
+                        value={form.fullName}
+                        onChange={(e) => updateField('fullName', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.fullName && (
+                        <p id="err-fullName" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.fullName}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="company"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Company / Organization *
+                      </label>
+                      <input
+                        id="company"
+                        type="text"
+                        required
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? 'err-company' : undefined}
+                        value={form.company}
+                        onChange={(e) => updateField('company', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.company && (
+                        <p id="err-company" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.company}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="email"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Business Email *
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'err-email' : undefined}
+                        value={form.email}
+                        onChange={(e) => updateField('email', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.email && (
+                        <p id="err-email" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="country"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Country *
+                      </label>
+                      <input
+                        id="country"
+                        type="text"
+                        required
+                        aria-invalid={Boolean(errors.country)}
+                        aria-describedby={errors.country ? 'err-country' : undefined}
+                        value={form.country}
+                        onChange={(e) => updateField('country', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.country && (
+                        <p id="err-country" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.country}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="category"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Enquiry Category *
+                      </label>
+                      <select
+                        id="category"
+                        required
+                        value={form.category}
+                        onChange={(e) => updateField('category', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      >
+                        {ENQUIRY_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="subject"
+                        className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                      >
+                        Subject *
+                      </label>
+                      <input
+                        id="subject"
+                        type="text"
+                        required
+                        aria-invalid={Boolean(errors.subject)}
+                        aria-describedby={errors.subject ? 'err-subject' : undefined}
+                        value={form.subject}
+                        onChange={(e) => updateField('subject', e.target.value)}
+                        className="w-full h-11 px-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                      />
+                      {errors.subject && (
+                        <p id="err-subject" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                          {errors.subject}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="message"
+                      className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1B2B] dark:text-[#C4CBD3] mb-2"
+                    >
+                      Message *
+                    </label>
+                    <textarea
+                      id="message"
+                      rows={5}
+                      required
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'err-message' : undefined}
+                      value={form.message}
+                      onChange={(e) => updateField('message', e.target.value)}
+                      className="w-full p-3.5 text-sm bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/20 text-[#0B1B2B] dark:text-white focus:outline-none focus:border-[#0B1B2B] dark:focus:border-[#C4CBD3]"
+                    />
+                    {errors.message && (
+                      <p id="err-message" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-semibold whitespace-nowrap bg-[#0B1B2B] text-white hover:bg-[#1C2632] dark:bg-white dark:text-[#071321] dark:hover:bg-[#C4CBD3] disabled:opacity-60 kr-transition"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>{submitting ? 'Submitting...' : 'Submit Enquiry'}</span>
+                    </button>
+
+                    <a
+                      href={`mailto:${VERIFIED_CONTACT.email}?subject=${encodeURIComponent(
+                        form.subject || 'Corporate Enquiry — KAVENRIDGE GROUP OF INDUSTRIES'
+                      )}`}
+                      className="text-xs font-medium text-[#525F6E] dark:text-[#8995A3] hover:text-[#0B1B2B] dark:hover:text-white underline"
+                    >
+                      Or open in email client
+                    </a>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};

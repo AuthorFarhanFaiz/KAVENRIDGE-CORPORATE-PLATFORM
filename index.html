@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KAVENRIDGE GROUP OF INDUSTRIES — Engineering Strength. Global Progress.</title>
+    <meta
+      name="description"
+      content="KAVENRIDGE GROUP OF INDUSTRIES is an emerging engineering and industrial group focused on electrical engineering, power solutions, renewable energy, industrial automation, and infrastructure."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KAVENRIDGE GROUP OF INDUSTRIES" />
+    <meta property="og:title" content="KAVENRIDGE GROUP OF INDUSTRIES — Engineering Strength. Global Progress." />
+    <meta
+      property="og:description"
+      content="Engineering Strength. Global Progress. Building meaningful industrial capabilities across power, energy, automation, infrastructure, and industrial technologies."
+    />
+    <meta property="og:image" content="/src/assets/images/hero_kavenridge_grid_1797605791634.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KAVENRIDGE GROUP OF INDUSTRIES — Engineering Strength. Global Progress." />
+    <meta
+      name="twitter:description"
+      content="Emerging engineering and industrial group focused on electrical engineering, power solutions, energy, automation, and infrastructure."
+    />
+    <meta name="twitter:image" content="/src/assets/images/hero_kavenridge_grid_1797605791634.jpg" />
+    <meta name="theme-color" content="#071321" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Public+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "KAVENRIDGE GROUP OF INDUSTRIES",
+        "alternateName": "KAVENRIDGE",
+        "slogan": "Engineering Strength. Global Progress.",
+        "description": "An emerging engineering and industrial group with strategic interests in electrical engineering, power solutions, energy, renewable technologies, industrial automation, infrastructure, and industrial technologies.",
+        "email": "kavenridge.group@gmail.com"
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('kavenridge-theme');
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', theme === 'dark' ? '#071321' : '#FFFFFF');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#1C2632] dark:bg-[#071321] dark:text-[#C4CBD3] antialiased selection:bg-[#0B1B2B] selection:text-white dark:selection:bg-[#C4CBD3] dark:selection:text-[#071321]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
