@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {AlertCircle, CheckCircle2, Globe, Mail, Send} from 'lucide-react';
 import {ENQUIRY_TYPES, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
+import {XLogoIcon, YouTubeLogoIcon} from '../components/PlatformIcons';
 import {SeoHead} from '../components/SeoHead';
 
 interface ContactFormState {
@@ -240,17 +241,19 @@ export const ContactPage: React.FC = () => {
                       href={OFFICIAL_CORPORATE.xUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:underline"
+                      className="inline-flex items-center gap-1.5 hover:underline"
                     >
-                      X — {OFFICIAL_CORPORATE.xHandle}
+                      <XLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>X — {OFFICIAL_CORPORATE.xHandle}</span>
                     </a>
                     <a
                       href={OFFICIAL_CORPORATE.youtubeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:underline"
+                      className="inline-flex items-center gap-1.5 hover:underline"
                     >
-                      YouTube — {OFFICIAL_CORPORATE.youtubeHandle}
+                      <YouTubeLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>YouTube — {OFFICIAL_CORPORATE.youtubeHandle}</span>
                     </a>
                   </div>
                 </div>

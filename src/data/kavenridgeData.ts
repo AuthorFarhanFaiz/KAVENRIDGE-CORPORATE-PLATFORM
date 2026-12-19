@@ -48,11 +48,15 @@ export const OFFICIAL_CORPORATE = {
   founderName: 'Farhan Faiz',
   founderDesignation: 'Founder & Chief Executive Officer',
   email: 'kavenridge.group@gmail.com',
-  websiteUrl: 'https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev',
+  websiteUrl: 'https://kavenridge.site',
   xHandle: '@KavenridgeGroup',
   xUrl: 'https://x.com/KavenridgeGroup',
+  xVideoPostUrl:
+    'https://x.com/KavenridgeGroup/status/2134234008619737555?a=7BEDQL3SqtlNxhPfpQg&s=19',
   youtubeHandle: '@kavenridge_group',
   youtubeUrl: 'https://youtube.com/@kavenridge_group',
+  youtubeShortUrl: 'https://youtube.com/shorts/2jBQbgywVec?si=oqTe00wtlXejLewL',
+  youtubeVideoId: '2jBQbgywVec',
 } as const;
 
 export const HERO_VISUAL = {

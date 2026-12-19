@@ -1,5 +1,5 @@
 import React from 'react';
-import {ArrowRight, ArrowUpRight} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Globe} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {
   BUSINESS_DIVISIONS,
@@ -8,6 +8,8 @@ import {
   OFFICIAL_CORPORATE,
   VISION_VISUAL,
 } from '../data/kavenridgeData';
+import {BrandMark} from '../components/BrandMark';
+import {XLogoIcon, YouTubeLogoIcon} from '../components/PlatformIcons';
 import {ResilientImage} from '../components/ResilientImage';
 import {SeoHead} from '../components/SeoHead';
 
@@ -122,6 +124,106 @@ export const HomePage: React.FC = () => {
                   <span>Explore About Us</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2B: Our Official Corporate Film */}
+      <section className="py-20 lg:py-28 bg-[#071321] text-white border-b border-[#C4CBD3]/15">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            <div className="lg:col-span-5 space-y-6">
+              <BrandMark size="md" showSubword />
+
+              <div className="space-y-3 pt-1">
+                <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#8995A3]">
+                  Official Brand Presentation
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-white">
+                  Our Official Corporate Film
+                </h2>
+                <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#C4CBD3]">
+                  {OFFICIAL_CORPORATE.companyName} · {OFFICIAL_CORPORATE.tagline}
+                </p>
+              </div>
+
+              <p className="text-sm sm:text-base leading-relaxed text-[#C4CBD3]">
+                An executive introduction to our strategic outlook across electrical power systems,
+                renewable energy, industrial automation, and infrastructure planning.
+              </p>
+
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                <a
+                  href={OFFICIAL_CORPORATE.youtubeShortUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-semibold bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                    <YouTubeLogoIcon className="w-4 h-4 shrink-0" />
+                    <span>Watch on YouTube</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={OFFICIAL_CORPORATE.xUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-semibold border border-[#C4CBD3]/35 text-white hover:bg-white/10 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
+                >
+                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                    <XLogoIcon className="w-4 h-4 shrink-0" />
+                    <span>Follow on X</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={OFFICIAL_CORPORATE.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-medium border border-[#C4CBD3]/20 text-[#C4CBD3] hover:text-white hover:border-[#C4CBD3]/45 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
+                >
+                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                    <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Visit Official Website</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="pt-1">
+                <a
+                  href="/corporate-film"
+                  onClick={(e) => handleNav(e, '/corporate-film')}
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#C4CBD3] border-b border-[#C4CBD3]/35 pb-1 hover:text-white hover:border-white kr-transition"
+                >
+                  <span>Explore Official Media Page</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="bg-[#0B1B2B] border border-[#C4CBD3]/20 p-2 sm:p-3">
+                <div className="aspect-video w-full bg-black overflow-hidden">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${OFFICIAL_CORPORATE.youtubeVideoId}?rel=0`}
+                    title="KAVENRIDGE GROUP OF INDUSTRIES — Our Official Corporate Film"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-3 text-xs text-[#8995A3]">
+                  <span>{OFFICIAL_CORPORATE.companyName}</span>
+                  <span>{OFFICIAL_CORPORATE.tagline}</span>
+                </div>
               </div>
             </div>
           </div>

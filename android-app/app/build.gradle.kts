@@ -28,7 +28,7 @@ android {
             ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiOrigin\"")
-        buildConfigField("String", "WEBSITE_URL", "\"https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev\"")
+        buildConfigField("String", "WEBSITE_URL", "\"https://kavenridge.site\"")
         buildConfigField("String", "CONTACT_EMAIL", "\"kavenridge.group@gmail.com\"")
     }
 

@@ -1,7 +1,5 @@
 package com.kavenridge.group.ui.screens
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.kavenridge.group.data.BusinessSector
 import com.kavenridge.group.data.KavenridgeRepository
 import com.kavenridge.group.ui.components.KavenridgeLogo
+import com.kavenridge.group.ui.components.OfficialMediaSection
+import com.kavenridge.group.ui.components.openExternalUri
 
 @Composable
 fun HomeScreen(
@@ -54,11 +54,7 @@ fun HomeScreen(
     val sharp = RoundedCornerShape(2.dp)
 
     fun openWebsite(path: String = "") {
-        val uri = Uri.parse("${KavenridgeRepository.WEBSITE_URL}$path")
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        if (intent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(intent)
-        }
+        openExternalUri(context, "${KavenridgeRepository.WEBSITE_URL}$path")
     }
 
     BoxWithConstraints(
@@ -119,7 +115,7 @@ fun HomeScreen(
                         }
                     }
                     Text(
-                        text = "Official Portal: kavenridge-corporate-platform.farhanfaiz-author.workers.dev ↗",
+                        text = "Official Website: kavenridge.site ↗",
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier
@@ -127,6 +123,15 @@ fun HomeScreen(
                             .clickable { openWebsite() }
                     )
                 }
+                HorizontalDivider(color = colors.outline)
+            }
+
+            // Official Media & Social Section
+            item {
+                OfficialMediaSection(
+                    horizontalPadding = if (isTablet) 32 else 20,
+                    onNavigateContact = onNavigateContact
+                )
                 HorizontalDivider(color = colors.outline)
             }
 

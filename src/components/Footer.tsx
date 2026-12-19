@@ -3,6 +3,7 @@ import {Globe, Mail} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {BUSINESS_DIVISIONS, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 import {BrandMark} from './BrandMark';
+import {XLogoIcon, YouTubeLogoIcon} from './PlatformIcons';
 
 export const Footer: React.FC = () => {
   const {navigate} = useApp();
@@ -49,6 +50,7 @@ export const Footer: React.FC = () => {
                 {label: 'Solutions', path: '/solutions'},
                 {label: 'Leadership', path: '/leadership'},
                 {label: 'Partnerships', path: '/partnerships'},
+                {label: 'Corporate Film', path: '/corporate-film'},
                 {label: 'Contact', path: '/contact'},
               ].map((link) => (
                 <li key={link.path}>
@@ -122,22 +124,24 @@ export const Footer: React.FC = () => {
                 <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
                   Official Channels
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3]">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3]">
                   <a
                     href={OFFICIAL_CORPORATE.xUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline"
+                    className="inline-flex items-center gap-1.5 hover:underline"
                   >
-                    X ({OFFICIAL_CORPORATE.xHandle})
+                    <XLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>X ({OFFICIAL_CORPORATE.xHandle})</span>
                   </a>
                   <a
                     href={OFFICIAL_CORPORATE.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline"
+                    className="inline-flex items-center gap-1.5 hover:underline"
                   >
-                    YouTube ({OFFICIAL_CORPORATE.youtubeHandle})
+                    <YouTubeLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>YouTube ({OFFICIAL_CORPORATE.youtubeHandle})</span>
                   </a>
                 </div>
               </div>

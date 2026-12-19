@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kavenridge.group.data.InsightItem
 import com.kavenridge.group.data.KavenridgeRepository
+import com.kavenridge.group.ui.components.OfficialMediaSection
+import com.kavenridge.group.ui.components.openExternalUri
 import kotlinx.coroutines.launch
 
 @Composable
@@ -367,10 +369,7 @@ fun ContactScreen() {
     }
 
     fun openExternalWebsite(path: String = "") {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${KavenridgeRepository.WEBSITE_URL}$path"))
-        if (intent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(intent)
-        }
+        openExternalUri(context, "${KavenridgeRepository.WEBSITE_URL}$path")
     }
 
     LazyColumn(
@@ -562,6 +561,11 @@ fun ContactScreen() {
                     )
                 }
             }
+        }
+
+        item {
+            HorizontalDivider(color = colors.outline)
+            OfficialMediaSection(horizontalPadding = 0)
         }
     }
 }

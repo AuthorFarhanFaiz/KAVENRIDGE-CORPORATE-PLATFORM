@@ -12,6 +12,7 @@ import {LeadershipPage} from './pages/LeadershipPage';
 import {PartnershipsPage} from './pages/PartnershipsPage';
 import {ContactPage} from './pages/ContactPage';
 import {LegalPage} from './pages/LegalPage';
+import {CorporateFilmPage} from './pages/CorporateFilmPage';
 import {NotFoundPage} from './pages/NotFoundPage';
 
 const RouteView: React.FC = () => {
@@ -34,6 +35,7 @@ const RouteView: React.FC = () => {
   if (path === '/leadership') return <LeadershipPage />;
   if (path === '/partnerships') return <PartnershipsPage />;
   if (path === '/contact') return <ContactPage />;
+  if (path === '/corporate-film' || path === '/film') return <CorporateFilmPage />;
   if (path === '/privacy-policy') return <LegalPage type="privacy" />;
   if (path === '/terms-of-use') return <LegalPage type="terms" />;
   if (path === '/cookie-policy') return <LegalPage type="cookies" />;

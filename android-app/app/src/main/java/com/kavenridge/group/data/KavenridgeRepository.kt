@@ -49,6 +49,11 @@ data class LeadershipRole(
 object KavenridgeRepository {
     const val CONTACT_EMAIL = BuildConfig.CONTACT_EMAIL
     const val WEBSITE_URL = BuildConfig.WEBSITE_URL
+    const val YOUTUBE_SHORT_URL = "https://youtube.com/shorts/2jBQbgywVec?si=oqTe00wtlXejLewL"
+    const val YOUTUBE_CHANNEL_URL = "https://youtube.com/@kavenridge_group"
+    const val X_VIDEO_POST_URL = "https://x.com/KavenridgeGroup/status/2134234008619737555?a=7BEDQL3SqtlNxhPfpQg&s=19"
+    const val X_PROFILE_URL = "https://x.com/KavenridgeGroup"
+    const val COMPANY_NAME = "KAVENRIDGE GROUP OF INDUSTRIES"
     const val TAGLINE = "Engineering Strength. Global Progress."
     const val HERO_COPY =
         "KAVENRIDGE GROUP OF INDUSTRIES is an emerging engineering and industrial group focused on energy, power, infrastructure and industrial technologies. We aim to build meaningful industrial capabilities through engineering excellence, innovation and strategic partnerships."
