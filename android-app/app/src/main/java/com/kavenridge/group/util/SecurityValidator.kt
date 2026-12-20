@@ -1,0 +1,95 @@
+package com.kavenridge.group.util
+
+import com.kavenridge.group.data.model.InquiryCategory
+import java.net.URI
+
+data class InquiryValidationResult(
+    val isValid: Boolean,
+    val fieldErrors: Map<String, String>,
+    val sanitizedFullName: String,
+    val sanitizedOrganization: String,
+    val sanitizedEmail: String,
+    val sanitizedMessage: String,
+    val category: InquiryCategory
+)
+
+object SecurityValidator {
+
+    private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")
+
+    fun isSafeExternalHttpsUrl(rawUrl: String): Boolean {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty() || trimmed.length > 2048) return false
+        if (trimmed.any { it.isISOControl() || it.isWhitespace() }) return false
+        return try {
+            val uri = URI(trimmed)
+            uri.scheme?.equals("https", ignoreCase = true) == true &&
+                !uri.host.isNullOrBlank() &&
+                uri.userInfo == null
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun isValidBusinessEmail(rawEmail: String): Boolean {
+        val trimmed = rawEmail.trim()
+        if (trimmed.length !in 5..254) return false
+        if (trimmed.any { it.isISOControl() }) return false
+        return EMAIL_REGEX.matches(trimmed)
+    }
+
+    fun sanitizeSingleLineInput(raw: String, maxLength: Int = 140): String {
+        val cleaned = buildString(raw.length) {
+            for (ch in raw) {
+                if (!ch.isISOControl()) append(ch)
+            }
+        }
+        return cleaned.trim().take(maxLength)
+    }
+
+    fun sanitizeMessageInput(raw: String, maxLength: Int = 4000): String {
+        val cleaned = buildString(raw.length) {
+            for (ch in raw) {
+                if (ch == '\n' || ch == '\t' || !ch.isISOControl()) append(ch)
+            }
+        }
+        return cleaned.trim().take(maxLength)
+    }
+
+    fun validateInquiryForm(
+        fullName: String,
+        organization: String,
+        email: String,
+        category: InquiryCategory,
+        message: String
+    ): InquiryValidationResult {
+        val cleanName = sanitizeSingleLineInput(fullName, 120)
+        val cleanOrg = sanitizeSingleLineInput(organization, 160)
+        val cleanEmail = sanitizeSingleLineInput(email, 254)
+        val cleanMessage = sanitizeMessageInput(message, 4000)
+
+        val errors = linkedMapOf<String, String>()
+        if (cleanName.length < 2) {
+            errors["fullName"] = "Please enter your full name (at least 2 characters)."
+        }
+        if (cleanOrg.length < 2) {
+            errors["organization"] = "Please enter your company or organization name."
+        }
+        if (!isValidBusinessEmail(cleanEmail)) {
+            errors["email"] = "Please enter a valid business email address."
+        }
+        if (cleanMessage.length < 20) {
+            errors["message"] = "Please provide at least 20 characters describing your inquiry."
+        }
+
+        return InquiryValidationResult(
+            isValid = errors.isEmpty(),
+            fieldErrors = errors,
+            sanitizedFullName = cleanName,
+            sanitizedOrganization = cleanOrg,
+            sanitizedEmail = cleanEmail,
+            sanitizedMessage = cleanMessage,
+            category = category
+        )
+    }
+}
