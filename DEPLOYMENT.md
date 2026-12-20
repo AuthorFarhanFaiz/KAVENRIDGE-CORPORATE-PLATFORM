@@ -42,6 +42,3 @@ npm run start
 The server runs on port `3000`, serves `dist/`, enforces security headers (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`), rate-limits `/api/contact` and `/api/admin/*`, and persists editorial updates and enquiries under `server-data/`.
 
 ---
-
-## 4. Native Android Application (APK & Google Play)
-See `android-app/README.md` for complete Gradle build, keystore signing, signed release APK, and Play Store `.aab` generation instructions.
