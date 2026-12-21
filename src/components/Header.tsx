@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   {label: 'Solutions', path: '/solutions'},
   {label: 'Leadership', path: '/leadership'},
   {label: 'Partnerships', path: '/partnerships'},
+  {label: 'FAQ', path: '/faq'},
 ];
 
 export const Header: React.FC = () => {
@@ -97,7 +98,7 @@ export const Header: React.FC = () => {
         {/* Zone 2: Desktop Single-Line Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-7"
+          className="hidden xl:flex items-center gap-6"
         >
           {NAV_ITEMS.map((item) =>
             item.hasDropdown ? (

@@ -50,6 +50,7 @@ export const Footer: React.FC = () => {
                 {label: 'Solutions', path: '/solutions'},
                 {label: 'Leadership', path: '/leadership'},
                 {label: 'Partnerships', path: '/partnerships'},
+                {label: 'FAQ', path: '/faq'},
                 {label: 'Corporate Film', path: '/corporate-film'},
                 {label: 'Contact', path: '/contact'},
               ].map((link) => (

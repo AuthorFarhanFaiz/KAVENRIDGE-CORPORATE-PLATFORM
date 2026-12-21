@@ -151,6 +151,7 @@ async function startServer(): Promise<void> {
       '/solutions',
       '/leadership',
       '/partnerships',
+      '/faq',
       '/corporate-film',
       '/contact',
       '/privacy-policy',

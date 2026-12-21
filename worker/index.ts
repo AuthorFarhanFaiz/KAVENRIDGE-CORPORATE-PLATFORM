@@ -67,6 +67,7 @@ export default {
         '/solutions',
         '/leadership',
         '/partnerships',
+        '/faq',
         '/corporate-film',
         '/contact',
         '/privacy-policy',
