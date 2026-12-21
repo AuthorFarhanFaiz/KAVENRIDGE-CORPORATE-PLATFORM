@@ -71,16 +71,33 @@ function applySecurityHeaders(headers: Headers): void {
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
       "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
-      "connect-src 'self'",
+      "connect-src 'self' https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev",
       "object-src 'none'",
       "base-uri 'self'",
     ].join('; ')
   );
 }
 
-function jsonResponse(payload: unknown, status = 200): Response {
+function applyContactCorsHeaders(headers: Headers): void {
+  headers.set('Access-Control-Allow-Origin', '*');
+  headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With, Accept');
+  headers.set('Access-Control-Max-Age', '86400');
+}
+
+function jsonResponse(
+  payload: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>
+): Response {
   const headers = new Headers({'Content-Type': 'application/json; charset=utf-8'});
   applySecurityHeaders(headers);
+  applyContactCorsHeaders(headers);
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      headers.set(key, value);
+    }
+  }
   return new Response(JSON.stringify(payload), {status, headers});
 }
 
@@ -158,7 +175,13 @@ export async function handleContactSubmission(
     !EMAIL_REGEX.test(toEmail)
   ) {
     console.error(
-      'Contact submission blocked: missing KAVENRIDGE_STORE, RESEND_API_KEY, or CONTACT_FROM_EMAIL.'
+      'Contact submission blocked: missing KAVENRIDGE_STORE, RESEND_API_KEY, or CONTACT_FROM_EMAIL.',
+      {
+        hasKvStore: Boolean(kvStore),
+        hasResendApiKey: Boolean(resendApiKey) && !isPlaceholderConfig(resendApiKey),
+        hasFromEmail: Boolean(fromEmail) && !isPlaceholderConfig(fromEmail),
+        validToEmail: EMAIL_REGEX.test(toEmail),
+      }
     );
     return jsonResponse(
       {
@@ -395,8 +418,29 @@ export default {
       return new Response(xml, {status: 200, headers});
     }
 
-    if (url.pathname === '/api/contact' && request.method === 'POST') {
-      return handleContactSubmission(request, env);
+    if (url.pathname === '/api/contact') {
+      if (request.method === 'OPTIONS') {
+        const headers = new Headers();
+        applySecurityHeaders(headers);
+        applyContactCorsHeaders(headers);
+        return new Response(null, {status: 204, headers});
+      }
+      if (request.method === 'POST') {
+        try {
+          return await handleContactSubmission(request, env);
+        } catch (err) {
+          console.error('Unhandled /api/contact error:', err);
+          return jsonResponse(
+            {
+              error: `Unable to process your enquiry right now. Please contact us directly at ${DEFAULT_CONTACT_TO_EMAIL}.`,
+              stored: false,
+              emailDelivered: false,
+            },
+            500
+          );
+        }
+      }
+      return jsonResponse({error: 'Method not allowed.'}, 405, {Allow: 'POST, OPTIONS'});
     }
 
     const assetResponse = await env.ASSETS.fetch(request);

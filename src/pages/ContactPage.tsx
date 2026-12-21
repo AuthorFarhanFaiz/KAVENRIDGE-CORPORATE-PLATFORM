@@ -124,13 +124,24 @@ export const ContactPage: React.FC = () => {
           formStartedAt,
         }),
       });
-      const data = (await res.json()) as {
+      const rawText = await res.text();
+      let data: {
         error?: string;
         referenceId?: string;
         submittedAt?: string;
-      };
+      } = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText) as typeof data;
+        } catch {
+          data = {};
+        }
+      }
       if (!res.ok) {
-        setSubmitError(data.error || 'Unable to submit your enquiry. Please try again.');
+        setSubmitError(
+          data.error ||
+            `Unable to submit your enquiry (HTTP ${res.status}). Please try again or contact us directly at ${OFFICIAL_CORPORATE.email}.`
+        );
         return;
       }
       setConfirmation({

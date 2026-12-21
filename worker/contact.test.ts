@@ -269,3 +269,40 @@ test('Rejects honeypot, bot timing, and invalid fields with HTTP 400', async () 
   assert.equal(typeof workerFetch, 'function');
   assert.equal(escapeHtml(`"a"&'b'`), '&quot;a&quot;&amp;&#39;b&#39;');
 });
+
+test('Worker /api/contact handles OPTIONS preflight, CORS headers, and 405 cleanly', async () => {
+  const {kv} = createMemoryKv(false);
+  const env = createBaseEnv(kv);
+
+  const optionsReq = new Request(
+    'https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/api/contact',
+    {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://kavenridge.site',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'Content-Type, X-Requested-With',
+      },
+    }
+  );
+  const optionsRes = await worker.fetch(optionsReq, env);
+  assert.equal(optionsRes.status, 204);
+  assert.equal(optionsRes.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.equal(optionsRes.headers.get('Access-Control-Allow-Methods'), 'POST, OPTIONS');
+  assert.ok(optionsRes.headers.get('Access-Control-Allow-Headers')?.includes('X-Requested-With'));
+
+  const getReq = new Request(
+    'https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/api/contact',
+    {method: 'GET'}
+  );
+  const getRes = await worker.fetch(getReq, env);
+  assert.equal(getRes.status, 405);
+  assert.equal(getRes.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.equal(getRes.headers.get('Allow'), 'POST, OPTIONS');
+  const getJson = (await getRes.json()) as {error: string};
+  assert.equal(getJson.error, 'Method not allowed.');
+
+  const invalidPostRes = await worker.fetch(makeContactRequest({}), env);
+  assert.equal(invalidPostRes.status, 400);
+  assert.equal(invalidPostRes.headers.get('Access-Control-Allow-Origin'), '*');
+});
