@@ -1,9 +1,9 @@
-# KAVENRIDGE GROUP OF INDUSTRIES — Android Application (v2.0.0)
+# KAVENRIDGE GROUP OF INDUSTRIES — Android Application (v2.1.0)
 
 **Application ID:** `com.kavenridge.group`  
-**Version:** `2.0.0` (`versionCode = 2`)  
+**Version:** `2.1.0` (`versionCode = 3`)  
 **Min SDK:** 26 (Android 8.0) · **Target / Compile SDK:** 35 (Android 15)  
-**Architecture:** Kotlin · Jetpack Compose · Material 3 · StateFlow · Jetpack DataStore
+**Architecture:** Kotlin 2.1.0 · Jetpack Compose (BOM `2025.01.00`) · Material 3 · StateFlow · Jetpack DataStore
 
 ---
 
@@ -22,18 +22,21 @@
 
 ---
 
-## Application Screens & Modules
+## Application Screens & Modules (16 Complete Modules)
 
-1. **Home Dashboard** (`HomeScreen.kt`) — Hero corporate showcase, Corporate Film preview, 5 business divisions, solutions preview, and official channels.
+1. **Home Dashboard** (`HomeScreen.kt`) — Hero corporate showcase, Corporate Film preview, 5 business divisions, solutions preview, Partnerships & OEM entry, and official channels.
 2. **About KAVENRIDGE** (`AboutScreen.kt`) — Vision, mission, philosophy, strategic direction, and 6 corporate values.
 3. **Corporate Profile** (`CorporateProfileScreen.kt`) — Institutional disclosure summary cleanly separating emerging plans from active commercial claims.
-4. **Business Divisions & Detail** (`DivisionsScreen.kt`) — All 5 divisions with planned services, planned activities, industrial photography, and pre-filled inquiry actions.
+4. **Business Divisions & Detail** (`DivisionsScreen.kt`, `DivisionDetailScreen.kt`) — All 5 divisions with planned services, planned activities, industrial photography, and pre-filled inquiry actions.
 5. **Solutions & Capabilities** (`SolutionsScreen.kt`) — 5 engineering solution frameworks.
-6. **Dedicated FAQ Knowledge Base** (`FaqScreen.kt`, `KavenridgeFaqData.kt`) — **108 questions across 18 categories**, real-time keyword & category filtering, Expand/Collapse All, animated cards, Copy Answer, Share Q&A, clickable Related Questions, and empty-search support CTA.
-7. **Executive Leadership** (`LeadershipScreen.kt`) — Verified Founder & CEO profile (`Farhan Faiz`) and strict governance disclosure standard.
-8. **Corporate Film** (`CorporateFilmScreen.kt`) — Verified external playback on YouTube and X plus optional HTTPS MP4 stream support via build-time `KAVENRIDGE_FILM_MP4_URL`.
-9. **Contact & Partnerships** (`ContactPartnershipsScreen.kt`) — 7-field Worker `/api/contact` integration with input sanitization, email validation, SHA-256 duplicate-submission prevention, timeout detection, honest receipt notice, and `mailto:` email handoff.
-10. **Settings** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, privacy/security summary, and build metadata.
+6. **Partnerships & OEM Collaboration** (`PartnershipsOemScreen.kt`) — 6 strategic collaboration tracks and 3 OEM/supplier equipment qualification domains.
+7. **Dedicated FAQ Knowledge Base** (`FaqScreen.kt`, `KavenridgeFaqData.kt`) — **108 questions across 18 categories**, real-time keyword & category filtering, Expand/Collapse All, animated cards, Copy Answer, Share Q&A, clickable Related Questions, and empty-search support CTA.
+8. **Executive Leadership** (`LeadershipScreen.kt`) — Verified Founder & CEO profile (`Farhan Faiz`) and strict governance disclosure standard.
+9. **Corporate Film** (`CorporateFilmScreen.kt`) — Verified external playback on YouTube and X plus optional HTTPS MP4 stream support via build-time `KAVENRIDGE_FILM_MP4_URL`.
+10. **Contact & Partnerships** (`ContactPartnershipsScreen.kt`) — 7-field Worker `/api/contact` integration supporting all 7 categories (`General Business Enquiry` through `Other`), input sanitization, email validation, SHA-256 duplicate-submission prevention, timeout detection, honest receipt notice, and `mailto:` email handoff.
+11. **Privacy Policy** (`LegalDocumentScreen.kt`) — Offline corporate disclosure covering zero tracking, minimal permissions, backup exclusion, and HTTPS enquiry routing.
+12. **Terms of Use** (`LegalDocumentScreen.kt`) — Offline governance terms distinguishing planned capabilities from binding engagements.
+13. **Settings & App Info** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System Default`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, security posture summary, in-app legal navigation, and build metadata (`2.1.0`, Build `3`).
 
 ---
 
@@ -62,6 +65,7 @@ Never store private keystores or credentials in source control.
    ```bash
    ./gradlew assembleRelease
    ```
+   *(Enable ProGuard/R8 code minification and resource shrinking as configured in `app/build.gradle.kts`.)*
 3. To override platform origins securely at build time:
    - `KAVENRIDGE_API_BASE_URL`
    - `KAVENRIDGE_WEBSITE_URL`

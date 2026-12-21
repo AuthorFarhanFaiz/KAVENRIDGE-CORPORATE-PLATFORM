@@ -171,6 +171,58 @@ object CorporateIcons {
         }
     }
 
+    val Partnerships: ImageVector by lazy {
+        simpleIcon("Partnerships") {
+            moveTo(16f, 11f)
+            curveTo(17.66f, 11f, 18.99f, 9.66f, 18.99f, 8f)
+            curveTo(18.99f, 6.34f, 17.66f, 5f, 16f, 5f)
+            curveTo(14.34f, 5f, 13f, 6.34f, 13f, 8f)
+            curveTo(13f, 9.66f, 14.34f, 11f, 16f, 11f); close()
+            moveTo(8f, 11f)
+            curveTo(9.66f, 11f, 10.99f, 9.66f, 10.99f, 8f)
+            curveTo(10.99f, 6.34f, 9.66f, 5f, 8f, 5f)
+            curveTo(6.34f, 5f, 5f, 6.34f, 5f, 8f)
+            curveTo(5f, 9.66f, 6.34f, 11f, 8f, 11f); close()
+            moveTo(8f, 13f)
+            curveTo(5.67f, 13f, 1f, 14.17f, 1f, 16.5f)
+            verticalLineTo(19f); horizontalLineTo(15f); verticalLineTo(16.5f)
+            curveTo(15f, 14.17f, 10.33f, 13f, 8f, 13f); close()
+            moveTo(16f, 13f)
+            curveTo(15.71f, 13f, 15.38f, 13.02f, 15.03f, 13.05f)
+            curveTo(16.19f, 13.89f, 17f, 15.02f, 17f, 16.5f)
+            verticalLineTo(19f); horizontalLineTo(23f); verticalLineTo(16.5f)
+            curveTo(23f, 14.17f, 18.33f, 13f, 16f, 13f); close()
+        }
+    }
+
+    val PrivacyShield: ImageVector by lazy {
+        simpleIcon("PrivacyShield") {
+            moveTo(12f, 1f); lineTo(3f, 5f); verticalLineTo(11f)
+            curveTo(3f, 16.55f, 6.84f, 21.74f, 12f, 23f)
+            curveTo(17.16f, 21.74f, 21f, 16.55f, 21f, 11f)
+            verticalLineTo(5f); close()
+            moveTo(12f, 11.99f); horizontalLineTo(19f)
+            curveTo(18.47f, 16.11f, 15.72f, 19.78f, 12f, 20.93f)
+            verticalLineTo(12f); horizontalLineTo(5f); verticalLineTo(6.3f)
+            lineTo(12f, 3.19f); verticalLineTo(11.99f); close()
+        }
+    }
+
+    val LegalDocument: ImageVector by lazy {
+        simpleIcon("LegalDocument") {
+            moveTo(14f, 2f); horizontalLineTo(6f)
+            curveTo(4.9f, 2f, 4f, 2.9f, 4f, 4f)
+            verticalLineTo(20f)
+            curveTo(4f, 21.1f, 4.9f, 22f, 6f, 22f)
+            horizontalLineTo(18f)
+            curveTo(19.1f, 22f, 20f, 21.1f, 20f, 20f)
+            verticalLineTo(8f); close()
+            moveTo(16f, 18f); horizontalLineTo(8f); verticalLineTo(16f); horizontalLineTo(16f); close()
+            moveTo(16f, 14f); horizontalLineTo(8f); verticalLineTo(12f); horizontalLineTo(16f); close()
+            moveTo(13f, 9f); verticalLineTo(3.5f); lineTo(18.5f, 9f); close()
+        }
+    }
+
     private fun simpleIcon(
         name: String,
         build: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit

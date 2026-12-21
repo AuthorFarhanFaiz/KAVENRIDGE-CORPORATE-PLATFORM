@@ -48,8 +48,8 @@ class KavenridgeCorporateDataTest {
     }
 
     @Test
-    fun `all six business inquiry categories map cleanly to Worker ENQUIRY_TYPES`() {
-        assertEquals(6, InquiryCategory.entries.size)
+    fun `all seven business inquiry categories map cleanly to Worker ENQUIRY_TYPES`() {
+        assertEquals(7, InquiryCategory.entries.size)
         val allowedWorkerTypes = setOf(
             "General Business Enquiry",
             "Strategic Partnership",
@@ -64,6 +64,20 @@ class KavenridgeCorporateDataTest {
                 "Invalid workerEnquiryType: ${category.workerEnquiryType}",
                 allowedWorkerTypes.contains(category.workerEnquiryType)
             )
+        }
+    }
+
+    @Test
+    fun `partnership tracks and OEM categories are populated completely`() {
+        assertEquals(6, KavenridgeCorporateData.partnershipTracks.size)
+        assertEquals(3, KavenridgeCorporateData.oemCategories.size)
+        KavenridgeCorporateData.partnershipTracks.forEach { track ->
+            assertTrue(track.title.isNotBlank())
+            assertTrue(track.collaborationScope.isNotEmpty())
+        }
+        KavenridgeCorporateData.oemCategories.forEach { oem ->
+            assertTrue(oem.category.isNotBlank())
+            assertTrue(oem.qualificationExpectations.isNotEmpty())
         }
     }
 }

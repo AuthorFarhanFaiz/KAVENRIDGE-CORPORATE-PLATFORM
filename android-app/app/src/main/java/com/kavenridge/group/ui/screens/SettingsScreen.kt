@@ -36,7 +36,6 @@ import com.kavenridge.group.ui.components.CorporateCard
 import com.kavenridge.group.ui.components.CorporateSectionHeader
 import com.kavenridge.group.ui.components.CorporateSharpShape
 import com.kavenridge.group.ui.components.openBusinessEmail
-import com.kavenridge.group.ui.components.openExternalUri
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,6 +45,8 @@ fun SettingsScreen(
     onSelectTheme: (ThemePreference) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onOpenFaq: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    onOpenTermsOfUse: () -> Unit,
     onOpenContact: () -> Unit
 ) {
     val context = LocalContext.current
@@ -192,23 +193,26 @@ fun SettingsScreen(
                                 Text("Browse FAQ", color = colors.onSurface, maxLines = 1)
                             }
                             OutlinedButton(
-                                onClick = {
-                                    openExternalUri(
-                                        context,
-                                        "${KavenridgeCorporateData.WEBSITE_URL}/privacy-policy"
-                                    )
-                                },
+                                onClick = onOpenPrivacyPolicy,
                                 shape = CorporateSharpShape,
                                 modifier = Modifier.weight(1f),
                                 border = BorderStroke(1.dp, colors.outline)
                             ) {
-                                Text("Privacy Policy ↗", color = colors.onSurface, maxLines = 1)
+                                Text("Privacy Policy", color = colors.onSurface, maxLines = 1)
                             }
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            OutlinedButton(
+                                onClick = onOpenTermsOfUse,
+                                shape = CorporateSharpShape,
+                                modifier = Modifier.weight(1f),
+                                border = BorderStroke(1.dp, colors.outline)
+                            ) {
+                                Text("Terms of Use", color = colors.onSurface, maxLines = 1)
+                            }
                             OutlinedButton(
                                 onClick = {
                                     openBusinessEmail(
@@ -223,17 +227,17 @@ fun SettingsScreen(
                             ) {
                                 Text("Support Email", color = colors.onSurface, maxLines = 1)
                             }
-                            Button(
-                                onClick = onOpenContact,
-                                shape = CorporateSharpShape,
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = colors.primary,
-                                    contentColor = colors.onPrimary
-                                )
-                            ) {
-                                Text("Contact Desk", maxLines = 1, fontWeight = FontWeight.SemiBold)
-                            }
+                        }
+                        Button(
+                            onClick = onOpenContact,
+                            shape = CorporateSharpShape,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primary,
+                                contentColor = colors.onPrimary
+                            )
+                        ) {
+                            Text("Contact Desk", maxLines = 1, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

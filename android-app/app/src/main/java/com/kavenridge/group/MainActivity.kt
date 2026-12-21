@@ -1,5 +1,6 @@
 package com.kavenridge.group
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import com.kavenridge.group.ui.components.CorporateSplashOverlay
 import com.kavenridge.group.ui.navigation.KavenridgeAppShell
 import com.kavenridge.group.ui.theme.KavenridgeTheme
 import com.kavenridge.group.ui.viewmodel.CorporateAppViewModel
+import com.kavenridge.group.util.SecurityValidator
 
 class MainActivity : ComponentActivity() {
 
@@ -30,16 +32,20 @@ class MainActivity : ComponentActivity() {
         CorporateAppViewModel.Factory(preferencesRepository)
     }
 
+    private var deepLinkRouteState by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        deepLinkRouteState = SecurityValidator.resolveDeepLinkRoute(intent?.dataString)
+
         setContent {
             val themePreference by corporateViewModel.themePreference.collectAsStateWithLifecycle()
             val hapticsEnabled by corporateViewModel.hapticsEnabled.collectAsStateWithLifecycle()
             val inquiryFormState by corporateViewModel.inquiryForm.collectAsStateWithLifecycle()
-            var showBrandIntro by rememberSaveable { mutableStateOf(true) }
+            var showBrandIntro by rememberSaveable { mutableStateOf(deepLinkRouteState == null) }
 
             KavenridgeTheme(themePreference = themePreference) {
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -47,7 +53,8 @@ class MainActivity : ComponentActivity() {
                         themePreference = themePreference,
                         hapticsEnabled = hapticsEnabled,
                         inquiryFormState = inquiryFormState,
-                        viewModel = corporateViewModel
+                        viewModel = corporateViewModel,
+                        initialDeepLinkRoute = deepLinkRouteState
                     )
 
                     CorporateSplashOverlay(
@@ -57,5 +64,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        deepLinkRouteState = SecurityValidator.resolveDeepLinkRoute(intent.dataString)
     }
 }

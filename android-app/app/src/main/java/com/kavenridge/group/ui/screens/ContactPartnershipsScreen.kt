@@ -74,7 +74,10 @@ fun ContactPartnershipsScreen(
     onMessageChange: (String) -> Unit,
     onSubmitInquiry: () -> Unit,
     onResetForm: () -> Unit,
-    onOpenCorporateFilm: () -> Unit
+    onOpenCorporateFilm: () -> Unit,
+    onOpenPartnerships: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    onOpenTermsOfUse: () -> Unit
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -188,6 +191,14 @@ fun ContactPartnershipsScreen(
                             ) {
                                 Text("Website ↗", color = colors.onSurface)
                             }
+                        }
+                        OutlinedButton(
+                            onClick = onOpenPartnerships,
+                            shape = CorporateSharpShape,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, colors.outline)
+                        ) {
+                            Text("Explore Partnerships & OEM Tracks →", color = colors.onSurface)
                         }
                     }
                 }
@@ -466,26 +477,16 @@ fun ContactPartnershipsScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             Text(
-                                text = "Privacy Policy ↗",
+                                text = "Privacy Policy →",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSurfaceVariant,
-                                modifier = Modifier.clickable {
-                                    openExternalUri(
-                                        context,
-                                        "${KavenridgeCorporateData.WEBSITE_URL}/privacy-policy"
-                                    )
-                                }
+                                modifier = Modifier.clickable { onOpenPrivacyPolicy() }
                             )
                             Text(
-                                text = "Terms of Use ↗",
+                                text = "Terms of Use →",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSurfaceVariant,
-                                modifier = Modifier.clickable {
-                                    openExternalUri(
-                                        context,
-                                        "${KavenridgeCorporateData.WEBSITE_URL}/terms-of-use"
-                                    )
-                                }
+                                modifier = Modifier.clickable { onOpenTermsOfUse() }
                             )
                         }
                     }

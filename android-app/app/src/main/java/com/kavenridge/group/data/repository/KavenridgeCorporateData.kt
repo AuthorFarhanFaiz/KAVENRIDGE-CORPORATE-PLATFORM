@@ -6,6 +6,8 @@ import com.kavenridge.group.data.model.BusinessDivision
 import com.kavenridge.group.data.model.CorporateSection
 import com.kavenridge.group.data.model.CorporateValue
 import com.kavenridge.group.data.model.InquiryCategory
+import com.kavenridge.group.data.model.OemCategoryFocus
+import com.kavenridge.group.data.model.PartnershipTrack
 import com.kavenridge.group.data.model.SolutionDomain
 
 object KavenridgeCorporateData {
@@ -309,4 +311,100 @@ object KavenridgeCorporateData {
 
     const val LEADERSHIP_GOVERNANCE_NOTE =
         "KAVENRIDGE GROUP OF INDUSTRIES maintains strict disclosure standards. Only confirmed executive leadership is published within this corporate platform; additional directors, practice heads, and technical officers will be announced solely upon formal appointment."
+
+    val partnershipTracks: List<PartnershipTrack> = listOf(
+        PartnershipTrack(
+            index = "A",
+            title = "Strategic Investment Discussions",
+            audience = "Institutional Investors, Family Offices & Strategic Capital",
+            description = "Exploratory conversations with long-horizon investors aligned with industrial engineering, power infrastructure, and renewable energy development. All discussions remain transparent regarding emerging-stage status with no implied returns.",
+            collaborationScope = listOf(
+                "Long-term corporate growth and sector alignment",
+                "Project-level co-investment exploration",
+                "Milestone-based capital governance"
+            ),
+            inquiryCategory = InquiryCategory.INVESTMENT_CORPORATE
+        ),
+        PartnershipTrack(
+            index = "B",
+            title = "Engineering Partnerships",
+            audience = "Engineering Consultancies, Licensed Specialists & EPC Firms",
+            description = "Collaborating with specialized electrical, mechanical, civil, and automation engineering firms to align multidisciplinary technical depth on complex industrial scopes.",
+            collaborationScope = listOf(
+                "Joint technical scoping and feasibility studies",
+                "Multidisciplinary engineering interface reviews",
+                "Qualified execution alliances"
+            ),
+            inquiryCategory = InquiryCategory.ENGINEERING_COLLABORATION
+        ),
+        PartnershipTrack(
+            index = "C",
+            title = "Technology Collaboration",
+            audience = "Clean Energy, Automation & Grid Technology Innovators",
+            description = "Evaluating field-proven technologies across solar PV, energy storage, SCADA telemetry, and industrial diagnostics for integration into planned solutions.",
+            collaborationScope = listOf(
+                "Technical evaluation and application mapping",
+                "System architecture integration planning",
+                "Engineering standards knowledge exchange"
+            ),
+            inquiryCategory = InquiryCategory.ENERGY_RENEWABLE
+        ),
+        PartnershipTrack(
+            index = "D",
+            title = "OEM & Supplier Collaboration",
+            audience = "Switchgear, Transformer, Solar, Inverter & Control Manufacturers",
+            description = "Establishing dependable vendor channels with manufacturers and factory-authorized distributors committed to verifiable quality, documentation, and spare-parts continuity.",
+            collaborationScope = listOf(
+                "Authorized technical specification alignment",
+                "Switchgear, solar PV, and automation hardware sourcing",
+                "Factory documentation and product qualification"
+            ),
+            inquiryCategory = InquiryCategory.TECHNOLOGY_PARTNERSHIPS
+        ),
+        PartnershipTrack(
+            index = "E",
+            title = "Industrial Business Opportunities",
+            audience = "Industrial Operators, Developers & Commercial Facilities",
+            description = "Inviting early scoping discussions with industrial organizations planning facility expansions, electrical upgrades, energy monitoring, or captive solar evaluation.",
+            collaborationScope = listOf(
+                "Load and facility requirement discovery",
+                "Partner-backed feasibility framing",
+                "Phased infrastructure preparation"
+            ),
+            inquiryCategory = InquiryCategory.GENERAL_BUSINESS
+        ),
+        PartnershipTrack(
+            index = "F",
+            title = "Long-Term Strategic Alliances",
+            audience = "International Groups, EPC Contractors & Developers",
+            description = "Building enduring cross-border alliances grounded in technical integrity, clear capability boundaries, and responsible long-term growth.",
+            collaborationScope = listOf(
+                "Cross-border market development dialogue",
+                "Consortium exploration subject to project needs",
+                "Institutional capability development"
+            ),
+            inquiryCategory = InquiryCategory.INDUSTRIAL_PARTNERSHIPS
+        )
+    )
+
+    val oemCategories: List<OemCategoryFocus> = listOf(
+        OemCategoryFocus(
+            code = "OEM-01",
+            category = "Switchgear, Transformers & Protection",
+            equipmentScope = "Medium- and low-voltage switchgear panels, cast-resin & oil-immersed transformers, and microprocessor protection relays.",
+            qualificationExpectations = listOf("IEC/IEEE type-test summaries", "Thermal & short-circuit ratings", "Spare-parts continuity assurance")
+        ),
+        OemCategoryFocus(
+            code = "OEM-02",
+            category = "Solar Photovoltaic, Inverters & BESS",
+            equipmentScope = "Industrial PV modules, string and central inverters, surge protection, AC combiner gear, and certified battery storage units.",
+            qualificationExpectations = listOf("Factory warranty disclosures", "Grid-tie compliance documentation", "Commissioning engineering support")
+        ),
+        OemCategoryFocus(
+            code = "OEM-03",
+            category = "Industrial Automation, MCCs & Instrumentation",
+            equipmentScope = "Industrial PLCs, HMIs, VFDs, motor control centers, revenue-grade energy meters, CT sensors, and power-quality analyzers.",
+            qualificationExpectations = listOf("Open fieldbus compatibility", "Comprehensive terminal & wiring manuals", "Authorized distributor traceability")
+        )
+    )
 }

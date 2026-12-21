@@ -27,7 +27,7 @@ class ContactRequestMappingTest {
         assertEquals("mchen@gridworks.example.com", json.getString("email"))
         assertEquals("Singapore", json.getString("country"))
         assertEquals("Supplier / OEM Enquiry", json.getString("enquiryType"))
-        assertEquals("Supplier & OEM Collaboration", json.getString("category"))
+        assertEquals("Supplier / OEM Collaboration", json.getString("category"))
         assertEquals("OEM Switchgear Evaluation", json.getString("subject"))
         assertEquals("Interested in discussing switchgear OEM technical collaboration.", json.getString("message"))
         assertTrue(json.getLong("formStartedAt") > 0L)

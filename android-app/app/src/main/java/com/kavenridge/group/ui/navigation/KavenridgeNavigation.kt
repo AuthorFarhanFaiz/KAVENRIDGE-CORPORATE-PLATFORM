@@ -42,6 +42,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -68,6 +69,9 @@ import com.kavenridge.group.ui.screens.DivisionsScreen
 import com.kavenridge.group.ui.screens.FaqScreen
 import com.kavenridge.group.ui.screens.HomeScreen
 import com.kavenridge.group.ui.screens.LeadershipScreen
+import com.kavenridge.group.ui.screens.LegalDocumentScreen
+import com.kavenridge.group.ui.screens.LegalDocumentType
+import com.kavenridge.group.ui.screens.PartnershipsOemScreen
 import com.kavenridge.group.ui.screens.SettingsScreen
 import com.kavenridge.group.ui.screens.SolutionsScreen
 import com.kavenridge.group.ui.viewmodel.CorporateAppViewModel
@@ -80,13 +84,16 @@ enum class KavenridgeRoute(
 ) {
     HOME("home", "Home", Icons.Outlined.Home),
     DIVISIONS("divisions", "Divisions", CorporateIcons.Business),
-    CORPORATE_FILM("corporate_film", "Film", CorporateIcons.PlayCircleOutline),
     SOLUTIONS("solutions", "Solutions", CorporateIcons.Architecture),
+    PARTNERSHIPS("partnerships", "Partnerships & OEM", CorporateIcons.Partnerships),
+    CORPORATE_FILM("corporate_film", "Film", CorporateIcons.PlayCircleOutline),
     FAQ("faq", "FAQ", CorporateIcons.HelpOutline),
     CORPORATE_PROFILE("corporate_profile", "Profile", CorporateIcons.CorporateBadge),
     ABOUT("about", "About Us", Icons.Outlined.Info),
     LEADERSHIP("leadership", "Leadership", CorporateIcons.Groups),
     CONTACT("contact", "Contact", Icons.Outlined.Email),
+    PRIVACY_POLICY("privacy_policy", "Privacy Policy", CorporateIcons.PrivacyShield),
+    TERMS_OF_USE("terms_of_use", "Terms of Use", CorporateIcons.LegalDocument),
     SETTINGS("settings", "Settings", Icons.Outlined.Settings)
 }
 
@@ -98,7 +105,8 @@ fun KavenridgeAppShell(
     themePreference: ThemePreference,
     hapticsEnabled: Boolean,
     inquiryFormState: InquiryFormUiState,
-    viewModel: CorporateAppViewModel
+    viewModel: CorporateAppViewModel,
+    initialDeepLinkRoute: String? = null
 ) {
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -115,6 +123,21 @@ fun KavenridgeAppShell(
             restoreState = true
         }
         scope.launch { drawerState.close() }
+    }
+
+    LaunchedEffect(initialDeepLinkRoute) {
+        val target = initialDeepLinkRoute ?: return@LaunchedEffect
+        if (target.startsWith("division/")) {
+            val divisionId = target.removePrefix("division/")
+            val valid = KavenridgeCorporateData.divisions.any { it.id == divisionId }
+            if (valid) {
+                navController.navigate(target) { launchSingleTop = true }
+            } else {
+                navigateTopLevel(KavenridgeRoute.DIVISIONS.route)
+            }
+        } else if (KavenridgeRoute.entries.any { it.route == target } && target != KavenridgeRoute.HOME.route) {
+            navigateTopLevel(target)
+        }
     }
 
     val bottomItems = listOf(
@@ -308,6 +331,7 @@ fun KavenridgeAppShell(
                                 onOpenAbout = { navigateTopLevel(KavenridgeRoute.ABOUT.route) },
                                 onOpenCorporateProfile = { navigateTopLevel(KavenridgeRoute.CORPORATE_PROFILE.route) },
                                 onOpenLeadership = { navigateTopLevel(KavenridgeRoute.LEADERSHIP.route) },
+                                onOpenPartnerships = { navigateTopLevel(KavenridgeRoute.PARTNERSHIPS.route) },
                                 onOpenFaq = { navigateTopLevel(KavenridgeRoute.FAQ.route) },
                                 onOpenCorporateFilm = { navigateTopLevel(KavenridgeRoute.CORPORATE_FILM.route) },
                                 onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
@@ -391,6 +415,15 @@ fun KavenridgeAppShell(
                             )
                         }
 
+                        composable(KavenridgeRoute.PARTNERSHIPS.route) {
+                            PartnershipsOemScreen(
+                                onOpenPartnershipInquiry = { category, topic ->
+                                    viewModel.prepareCategoryInquiry(category, topic)
+                                    navigateTopLevel(KavenridgeRoute.CONTACT.route)
+                                }
+                            )
+                        }
+
                         composable(KavenridgeRoute.CONTACT.route) {
                             ContactPartnershipsScreen(
                                 formState = inquiryFormState,
@@ -404,7 +437,24 @@ fun KavenridgeAppShell(
                                 onMessageChange = viewModel::updateMessage,
                                 onSubmitInquiry = viewModel::submitInquiry,
                                 onResetForm = viewModel::resetInquiryForm,
-                                onOpenCorporateFilm = { navigateTopLevel(KavenridgeRoute.CORPORATE_FILM.route) }
+                                onOpenCorporateFilm = { navigateTopLevel(KavenridgeRoute.CORPORATE_FILM.route) },
+                                onOpenPartnerships = { navigateTopLevel(KavenridgeRoute.PARTNERSHIPS.route) },
+                                onOpenPrivacyPolicy = { navigateTopLevel(KavenridgeRoute.PRIVACY_POLICY.route) },
+                                onOpenTermsOfUse = { navigateTopLevel(KavenridgeRoute.TERMS_OF_USE.route) }
+                            )
+                        }
+
+                        composable(KavenridgeRoute.PRIVACY_POLICY.route) {
+                            LegalDocumentScreen(
+                                documentType = LegalDocumentType.PRIVACY_POLICY,
+                                onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
+                            )
+                        }
+
+                        composable(KavenridgeRoute.TERMS_OF_USE.route) {
+                            LegalDocumentScreen(
+                                documentType = LegalDocumentType.TERMS_OF_USE,
+                                onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
                         }
 
@@ -415,6 +465,8 @@ fun KavenridgeAppShell(
                                 onSelectTheme = viewModel::setThemePreference,
                                 onToggleHaptics = viewModel::setHapticsEnabled,
                                 onOpenFaq = { navigateTopLevel(KavenridgeRoute.FAQ.route) },
+                                onOpenPrivacyPolicy = { navigateTopLevel(KavenridgeRoute.PRIVACY_POLICY.route) },
+                                onOpenTermsOfUse = { navigateTopLevel(KavenridgeRoute.TERMS_OF_USE.route) },
                                 onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
                         }

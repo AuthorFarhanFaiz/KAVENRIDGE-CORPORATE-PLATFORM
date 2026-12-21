@@ -56,8 +56,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -96,20 +100,24 @@ fun FaqScreen(
     }
 
     fun jumpToRelatedQuestion(relatedItem: FaqItem) {
-        if (selectedCategory != null && selectedCategory != relatedItem.category) {
-            selectedCategory = null
+        val nextCategory = if (selectedCategory != null && selectedCategory != relatedItem.category) {
+            null
+        } else {
+            selectedCategory
         }
-        if (searchQuery.isNotBlank() && !relatedItem.question.contains(searchQuery, ignoreCase = true) &&
-            !relatedItem.answer.contains(searchQuery, ignoreCase = true)
-        ) {
-            searchQuery = ""
-        }
+        val queryMatches = searchQuery.isBlank() ||
+            relatedItem.question.contains(searchQuery, ignoreCase = true) ||
+            relatedItem.answer.contains(searchQuery, ignoreCase = true)
+        val nextQuery = if (queryMatches) searchQuery else ""
+
+        selectedCategory = nextCategory
+        searchQuery = nextQuery
         if (!expandedIds.contains(relatedItem.id)) {
             expandedIds = expandedIds + relatedItem.id
         }
         val targetList = KavenridgeFaqData.filterFaqItems(
-            query = if (searchQuery.isNotBlank() && !relatedItem.question.contains(searchQuery, ignoreCase = true)) "" else searchQuery,
-            selectedCategory = selectedCategory
+            query = nextQuery,
+            selectedCategory = nextCategory
         )
         val itemIndex = targetList.indexOfFirst { it.id == relatedItem.id }
         if (itemIndex >= 0) {
@@ -225,7 +233,8 @@ fun FaqScreen(
                     Text(
                         text = "${filteredItems.size} ${if (filteredItems.size == 1) "question" else "questions"} shown",
                         style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                     if (filteredItems.isNotEmpty()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,7 +425,13 @@ private fun FaqAccordionCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onToggle)
+                    .clickable(
+                        role = Role.Button,
+                        onClick = onToggle
+                    )
+                    .semantics {
+                        stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+                    }
                     .padding(16.dp),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.SpaceBetween

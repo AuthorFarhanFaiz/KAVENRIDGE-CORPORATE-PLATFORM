@@ -107,4 +107,29 @@ class SecurityValidatorTest {
         assertEquals(sigA, sigB)
         assertNotEquals(sigA, sigEdited)
     }
+
+    @Test
+    fun `resolveDeepLinkRoute accepts trusted origins and rejects arbitrary hosts or malformed URIs`() {
+        assertEquals(
+            "faq",
+            SecurityValidator.resolveDeepLinkRoute("https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/faq")
+        )
+        assertEquals(
+            "partnerships",
+            SecurityValidator.resolveDeepLinkRoute("https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/oem/")
+        )
+        assertEquals(
+            "privacy_policy",
+            SecurityValidator.resolveDeepLinkRoute("kavenridge://app/privacy-policy")
+        )
+        assertEquals(
+            "division/electrical-power",
+            SecurityValidator.resolveDeepLinkRoute("kavenridge://app/division/electrical-power")
+        )
+        assertEquals(null, SecurityValidator.resolveDeepLinkRoute("https://evil.example.com/faq"))
+        assertEquals(null, SecurityValidator.resolveDeepLinkRoute("http://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/faq"))
+        assertEquals(null, SecurityValidator.resolveDeepLinkRoute("javascript:alert(1)"))
+        assertEquals(null, SecurityValidator.resolveDeepLinkRoute("https://user:pass@kavenridge-corporate-platform.farhanfaiz-author.workers.dev/faq"))
+        assertEquals(null, SecurityValidator.resolveDeepLinkRoute(""))
+    }
 }

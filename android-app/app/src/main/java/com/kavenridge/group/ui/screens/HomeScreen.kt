@@ -62,6 +62,7 @@ fun HomeScreen(
     onOpenAbout: () -> Unit,
     onOpenCorporateProfile: () -> Unit,
     onOpenLeadership: () -> Unit,
+    onOpenPartnerships: () -> Unit,
     onOpenFaq: () -> Unit,
     onOpenCorporateFilm: () -> Unit,
     onOpenContact: () -> Unit
@@ -438,12 +439,26 @@ fun HomeScreen(
                             modifier = Modifier.clickable { onOpenLeadership() }
                         )
                     }
-                    OutlinedButton(
-                        onClick = onOpenFaq,
-                        shape = CorporateSharpShape,
-                        border = BorderStroke(1.dp, colors.outline)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text("Explore 108-Question Corporate FAQ →", color = colors.onSurface)
+                        OutlinedButton(
+                            onClick = onOpenPartnerships,
+                            shape = CorporateSharpShape,
+                            modifier = Modifier.weight(1f),
+                            border = BorderStroke(1.dp, colors.outline)
+                        ) {
+                            Text("Partnerships & OEM →", color = colors.onSurface, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenFaq,
+                            shape = CorporateSharpShape,
+                            modifier = Modifier.weight(1f),
+                            border = BorderStroke(1.dp, colors.outline)
+                        ) {
+                            Text("108-Q Corporate FAQ →", color = colors.onSurface, maxLines = 1)
+                        }
                     }
                 }
                 HorizontalDivider(color = colors.outline)

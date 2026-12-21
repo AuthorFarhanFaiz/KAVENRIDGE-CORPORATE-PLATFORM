@@ -21,16 +21,27 @@ See `.env.example` for supported environment variables:
    npm install
    npm run build
    ```
-2. Configure Cloudflare KV (optional, for persistent edge storage of `/api/contact` and `/api/insights`):
-   - Create a KV namespace in Cloudflare Dashboard or via Wrangler:
+2. Create and bind the mandatory Cloudflare KV namespace (`KAVENRIDGE_STORE`):
+   - Create the KV namespace:
      ```bash
      npx wrangler kv namespace create KAVENRIDGE_STORE
      ```
-   - Uncomment the `[[kv_namespaces]]` block in `wrangler.toml` and insert the returned namespace ID.
-3. Deploy to Cloudflare Workers:
+   - Open `wrangler.toml` and replace `REPLACE_WITH_YOUR_KV_NAMESPACE_ID` with the returned namespace ID.
+3. Configure Resend email delivery secrets (never commit these values to git):
+   - Create an API key in Resend (`https://resend.com/api-keys`).
+   - Store the Resend API key and verified sender address in Cloudflare Worker secrets:
+     ```bash
+     npx wrangler secret put RESEND_API_KEY
+     npx wrangler secret put CONTACT_FROM_EMAIL
+     ```
+   - Note: `CONTACT_TO_EMAIL` defaults to `kavenridge.group@gmail.com` in `wrangler.toml` (`[vars]`). If using Resend's testing sender (`KAVENRIDGE Enquiries <onboarding@resend.dev>`), ensure the Resend account is registered/verified for `kavenridge.group@gmail.com`, or verify your own custom domain in Resend for `CONTACT_FROM_EMAIL`.
+4. Deploy to Cloudflare Workers:
    ```bash
    npx wrangler deploy
    ```
+5. Verify end-to-end delivery:
+   - Submit an enquiry from the website (`/contact`) or Android app (**Submit Inquiry**).
+   - Confirm HTTP `201` with `stored: true` and `emailDelivered: true`, verify the `enquiry:KR-...` entry in Cloudflare KV (`KAVENRIDGE_STORE`), and verify receipt in `kavenridge.group@gmail.com`.
 
 ## 3. Web Deployment — Node / Express Server
 For Node.js container or VM hosting:

@@ -129,4 +129,44 @@ object SecurityValidator {
         val digest = MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }
     }
+
+    private const val ALLOWED_WEB_HOST = "kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
+
+    fun resolveDeepLinkRoute(rawUri: String?): String? {
+        val trimmed = rawUri?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.length > 512) return null
+        if (trimmed.any { it.isISOControl() || it.isWhitespace() }) return null
+
+        val uri = runCatching { URI(trimmed) }.getOrNull() ?: return null
+        if (uri.userInfo != null) return null
+
+        val scheme = uri.scheme?.lowercase().orEmpty()
+        val host = uri.host?.lowercase().orEmpty()
+        val isTrustedOrigin =
+            (scheme == "https" && host == ALLOWED_WEB_HOST) ||
+                (scheme == "kavenridge" && host == "app")
+        if (!isTrustedOrigin) return null
+
+        val cleanPath = uri.path.orEmpty().trimEnd('/').ifEmpty { "/" }
+        return when {
+            cleanPath == "/" || cleanPath == "/home" -> "home"
+            cleanPath == "/about" -> "about"
+            cleanPath == "/corporate-profile" || cleanPath == "/profile" -> "corporate_profile"
+            cleanPath == "/businesses" || cleanPath == "/sectors" || cleanPath == "/divisions" -> "divisions"
+            cleanPath.startsWith("/division/") -> {
+                val id = cleanPath.removePrefix("/division/").trim()
+                if (id.matches(Regex("[a-z0-9-]+"))) "division/$id" else "divisions"
+            }
+            cleanPath == "/solutions" -> "solutions"
+            cleanPath == "/leadership" -> "leadership"
+            cleanPath == "/corporate-film" || cleanPath == "/film" -> "corporate_film"
+            cleanPath == "/partnerships" || cleanPath == "/oem" -> "partnerships"
+            cleanPath == "/faq" -> "faq"
+            cleanPath == "/contact" -> "contact"
+            cleanPath == "/settings" -> "settings"
+            cleanPath == "/privacy-policy" || cleanPath == "/privacy" -> "privacy_policy"
+            cleanPath == "/terms-of-use" || cleanPath == "/terms" -> "terms_of_use"
+            else -> null
+        }
+    }
 }

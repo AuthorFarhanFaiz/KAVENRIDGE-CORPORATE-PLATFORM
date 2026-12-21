@@ -75,6 +75,16 @@ class KavenridgeAppUiTest {
         composeRule.onNodeWithText("Leadership").performClick()
         composeRule.onNodeWithText("Farhan Faiz").assertIsDisplayed()
 
+        // Navigate via Drawer to Partnerships & OEM
+        composeRule.onNodeWithContentDescription("Open navigation menu").performClick()
+        composeRule.onNodeWithText("Partnerships & OEM").performClick()
+        composeRule.onNodeWithText("Strategic Alliances & Supplier Alignment").assertIsDisplayed()
+
+        // Navigate via Drawer to Privacy Policy
+        composeRule.onNodeWithContentDescription("Open navigation menu").performClick()
+        composeRule.onNodeWithText("Privacy Policy").performClick()
+        composeRule.onNodeWithText("Data Minimization & Zero Tracking").assertIsDisplayed()
+
         // Navigate to Contact & verify validation prevents empty submission
         composeRule.onAllNodesWithText("Contact").onFirst().performClick()
         composeRule.onNodeWithText("Submit Inquiry").performClick()

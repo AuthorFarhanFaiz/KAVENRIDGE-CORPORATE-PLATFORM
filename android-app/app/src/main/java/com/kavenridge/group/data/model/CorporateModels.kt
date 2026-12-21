@@ -3,24 +3,25 @@ package com.kavenridge.group.data.model
 import androidx.annotation.DrawableRes
 
 enum class ThemePreference(val label: String) {
-    SYSTEM("System"),
+    SYSTEM("System Default"),
     DARK("Midnight Dark"),
     LIGHT("Corporate Light")
 }
 
 /**
- * Business inquiry categories mapped to Worker ENQUIRY_TYPES in worker/index.ts.
+ * Business inquiry categories mapped 1:1 to Worker ENQUIRY_TYPES in worker/index.ts.
  */
 enum class InquiryCategory(
     val displayName: String,
     val workerEnquiryType: String
 ) {
     GENERAL_BUSINESS("General Business Inquiry", "General Business Enquiry"),
-    ENGINEERING_COLLABORATION("Engineering Collaboration", "Engineering Collaboration"),
     INDUSTRIAL_PARTNERSHIPS("Strategic Partnership", "Strategic Partnership"),
-    ENERGY_RENEWABLE("Renewable & Energy Collaboration", "Project Discussion"),
-    TECHNOLOGY_PARTNERSHIPS("Supplier & OEM Collaboration", "Supplier / OEM Enquiry"),
-    INVESTMENT_CORPORATE("Investment & Corporate Communication", "Investment Discussion")
+    INVESTMENT_CORPORATE("Investment Discussion", "Investment Discussion"),
+    ENGINEERING_COLLABORATION("Engineering Collaboration", "Engineering Collaboration"),
+    TECHNOLOGY_PARTNERSHIPS("Supplier / OEM Collaboration", "Supplier / OEM Enquiry"),
+    ENERGY_RENEWABLE("Project Discussion", "Project Discussion"),
+    OTHER("Other Inquiry", "Other")
 }
 
 data class BusinessDivision(
@@ -60,6 +61,22 @@ data class CorporateValue(
     val index: String,
     val title: String,
     val description: String
+)
+
+data class PartnershipTrack(
+    val index: String,
+    val title: String,
+    val audience: String,
+    val description: String,
+    val collaborationScope: List<String>,
+    val inquiryCategory: InquiryCategory
+)
+
+data class OemCategoryFocus(
+    val code: String,
+    val category: String,
+    val equipmentScope: String,
+    val qualificationExpectations: List<String>
 )
 
 sealed interface InquirySubmissionState {

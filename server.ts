@@ -392,6 +392,21 @@ async function startServer(): Promise<void> {
 
   // Frontend middleware (Vite in dev, static dist/ in prod)
   if (process.env.NODE_ENV !== 'production') {
+    app.get('/KAVENRIDGE-ANDROID-APP-2.1.0-DEBUG.apk', (_req, res) => {
+      const apkPath = path.resolve(ROOT_DIR, 'KAVENRIDGE-ANDROID-APP-2.1.0-DEBUG.apk');
+      if (!apkPath.startsWith(ROOT_DIR + path.sep) || !fs.existsSync(apkPath)) {
+        res.status(404).json({error: 'Debug APK not available.'});
+        return;
+      }
+      res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="KAVENRIDGE-ANDROID-APP-2.1.0-DEBUG.apk"'
+      );
+      res.setHeader('Cache-Control', 'no-store');
+      res.sendFile(apkPath);
+    });
+
     const vite = await createViteServer({
       server: {middlewareMode: true},
       appType: 'spa',
