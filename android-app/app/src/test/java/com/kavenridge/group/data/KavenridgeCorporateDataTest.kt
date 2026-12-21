@@ -3,6 +3,7 @@ package com.kavenridge.group.data
 import com.kavenridge.group.data.model.InquiryCategory
 import com.kavenridge.group.data.repository.KavenridgeCorporateData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,10 +25,15 @@ class KavenridgeCorporateDataTest {
             "https://x.com/KavenridgeGroup/status/2134234008619737555?a=7BEDQL3SqtlNxhPfpQg&s=19",
             KavenridgeCorporateData.X_VIDEO_POST_URL
         )
+        assertEquals(
+            "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev",
+            KavenridgeCorporateData.WEBSITE_URL
+        )
+        assertFalse(KavenridgeCorporateData.WEBSITE_URL.contains("kavenridge.site"))
     }
 
     @Test
-    fun `exactly five strategic divisions are defined`() {
+    fun `exactly five strategic divisions are defined with planned services`() {
         assertEquals(5, KavenridgeCorporateData.divisions.size)
         val titles = KavenridgeCorporateData.divisions.map { it.title }
         assertTrue(titles.contains("Electrical Engineering & Power Systems"))
@@ -35,10 +41,29 @@ class KavenridgeCorporateDataTest {
         assertTrue(titles.contains("Industrial Automation & Control Systems"))
         assertTrue(titles.contains("Industrial Infrastructure & Engineering"))
         assertTrue(titles.contains("Energy Management & Technical Services"))
+        KavenridgeCorporateData.divisions.forEach { div ->
+            assertTrue("Division ${div.id} must define plannedServices", div.plannedServices.isNotEmpty())
+            assertTrue("Division ${div.id} must define plannedActivities", div.plannedActivities.isNotEmpty())
+        }
     }
 
     @Test
-    fun `all six business inquiry categories are present`() {
+    fun `all six business inquiry categories map cleanly to Worker ENQUIRY_TYPES`() {
         assertEquals(6, InquiryCategory.entries.size)
+        val allowedWorkerTypes = setOf(
+            "General Business Enquiry",
+            "Strategic Partnership",
+            "Investment Discussion",
+            "Engineering Collaboration",
+            "Supplier / OEM Enquiry",
+            "Project Discussion",
+            "Other"
+        )
+        InquiryCategory.entries.forEach { category ->
+            assertTrue(
+                "Invalid workerEnquiryType: ${category.workerEnquiryType}",
+                allowedWorkerTypes.contains(category.workerEnquiryType)
+            )
+        }
     }
 }

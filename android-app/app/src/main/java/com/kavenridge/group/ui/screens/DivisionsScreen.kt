@@ -273,6 +273,32 @@ fun DivisionDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
+                                text = "PLANNED SERVICES & TECHNICAL SCOPE",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.onSurfaceVariant
+                            )
+                            Text(
+                                text = "Note: Services below are planned capabilities under development and subject to project requirements.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant
+                            )
+                            HorizontalDivider(color = colors.outline)
+                            division.plannedServices.forEach { service ->
+                                Text(
+                                    text = "• $service",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onBackground
+                                )
+                            }
+                        }
+                    }
+
+                    CorporateCard {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
                                 text = "PLANNED TECHNICAL ACTIVITIES",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.onSurfaceVariant

@@ -120,7 +120,7 @@ fun LeadershipScreen(
                             Button(
                                 onClick = {
                                     onOpenCorporateInquiry(
-                                        InquiryCategory.CORPORATE_COMMUNICATION,
+                                        InquiryCategory.INVESTMENT_CORPORATE,
                                         "Executive & Corporate Communication"
                                     )
                                 },

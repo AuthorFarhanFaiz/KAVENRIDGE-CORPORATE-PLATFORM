@@ -56,6 +56,11 @@ object KavenridgeCorporateData {
                 "Technical engineering solutions"
             ),
             emergingStageNote = "Emerging capability under structured development with switchgear OEMs and specialized engineering alliances.",
+            plannedServices = listOf(
+                "Industrial LV/MV power distribution design frameworks (planned)",
+                "Protection selectivity & fault-isolation studies (intended with partner engineers)",
+                "Substation switchgear specification coordination (subject to project requirements)"
+            ),
             plannedActivities = listOf(
                 "Single-line power distribution architecture and selective protection planning",
                 "Industrial electrical room and medium-voltage substation interface coordination",
@@ -83,6 +88,11 @@ object KavenridgeCorporateData {
                 "Sustainable power solutions"
             ),
             emergingStageNote = "Developing focus engaging solar photovoltaic, inverter, and energy storage technology partners.",
+            plannedServices = listOf(
+                "Commercial & industrial solar PV feasibility scoping (planned)",
+                "Inverter, balance-of-plant & grid-tie engineering coordination (intended)",
+                "Hybrid solar-plus-storage architecture evaluation (subject to site requirements)"
+            ),
             plannedActivities = listOf(
                 "Industrial solar photovoltaic feasibility scoping and load alignment",
                 "Balance-of-plant electrical integration planning with renewable EPC partners",
@@ -110,6 +120,11 @@ object KavenridgeCorporateData {
                 "Intelligent industrial systems"
             ),
             emergingStageNote = "Emerging capability aligning PLC/SCADA control philosophies and operational telemetry standards.",
+            plannedServices = listOf(
+                "PLC/SCADA control architecture & HMI specification frameworks (planned)",
+                "Motor Control Center (MCC) & cabinet layout planning (intended)",
+                "Process instrumentation & segmented OT telemetry scoping (subject to project requirements)"
+            ),
             plannedActivities = listOf(
                 "PLC/DCS control architecture scoping and motor control center coordination",
                 "Process monitoring and segmented operational telemetry planning",
@@ -137,6 +152,11 @@ object KavenridgeCorporateData {
                 "Industrial project support"
             ),
             emergingStageNote = "Developing focus structured around multidisciplinary pre-feasibility and EPC technical coordination.",
+            plannedServices = listOf(
+                "Pre-feasibility industrial site & utility corridor planning (planned)",
+                "Cross-disciplinary electrical, civil & mechanical interface reviews (intended)",
+                "Technical documentation & readiness coordination (subject to project requirements)"
+            ),
             plannedActivities = listOf(
                 "Cross-disciplinary technical interface alignment across electrical and civil scopes",
                 "Balance-of-plant utility routing and capacity planning frameworks",
@@ -164,6 +184,11 @@ object KavenridgeCorporateData {
                 "Operational efficiency"
             ),
             emergingStageNote = "Emerging service framework under formulation with instrumentation and metering technology partners.",
+            plannedServices = listOf(
+                "Industrial sub-metering & power-quality baseline scoping (planned)",
+                "Harmonic mitigation & power-factor assessment frameworks (intended)",
+                "Preventive electrical reliability & lifecycle maintenance planning (subject to availability)"
+            ),
             plannedActivities = listOf(
                 "Circuit-level sub-metering and power-quality assessment blueprints",
                 "Preventive electrical maintenance scheduling and inspection protocols",

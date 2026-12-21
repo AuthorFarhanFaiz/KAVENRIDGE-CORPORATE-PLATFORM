@@ -13,16 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Architecture
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.PlayCircleOutline
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -57,15 +56,19 @@ import androidx.navigation.navArgument
 import com.kavenridge.group.data.model.InquiryFormUiState
 import com.kavenridge.group.data.model.ThemePreference
 import com.kavenridge.group.data.repository.KavenridgeCorporateData
+import com.kavenridge.group.ui.components.CorporateIcons
 import com.kavenridge.group.ui.components.CorporateSharpShape
 import com.kavenridge.group.ui.components.KavenridgeLogo
 import com.kavenridge.group.ui.screens.AboutScreen
 import com.kavenridge.group.ui.screens.ContactPartnershipsScreen
 import com.kavenridge.group.ui.screens.CorporateFilmScreen
+import com.kavenridge.group.ui.screens.CorporateProfileScreen
 import com.kavenridge.group.ui.screens.DivisionDetailScreen
 import com.kavenridge.group.ui.screens.DivisionsScreen
+import com.kavenridge.group.ui.screens.FaqScreen
 import com.kavenridge.group.ui.screens.HomeScreen
 import com.kavenridge.group.ui.screens.LeadershipScreen
+import com.kavenridge.group.ui.screens.SettingsScreen
 import com.kavenridge.group.ui.screens.SolutionsScreen
 import com.kavenridge.group.ui.viewmodel.CorporateAppViewModel
 import kotlinx.coroutines.launch
@@ -76,12 +79,15 @@ enum class KavenridgeRoute(
     val icon: ImageVector
 ) {
     HOME("home", "Home", Icons.Outlined.Home),
-    DIVISIONS("divisions", "Divisions", Icons.Outlined.Business),
-    CORPORATE_FILM("corporate_film", "Film", Icons.Outlined.PlayCircleOutline),
-    SOLUTIONS("solutions", "Solutions", Icons.Outlined.Architecture),
+    DIVISIONS("divisions", "Divisions", CorporateIcons.Business),
+    CORPORATE_FILM("corporate_film", "Film", CorporateIcons.PlayCircleOutline),
+    SOLUTIONS("solutions", "Solutions", CorporateIcons.Architecture),
+    FAQ("faq", "FAQ", CorporateIcons.HelpOutline),
+    CORPORATE_PROFILE("corporate_profile", "Profile", CorporateIcons.CorporateBadge),
     ABOUT("about", "About Us", Icons.Outlined.Info),
-    LEADERSHIP("leadership", "Leadership", Icons.Outlined.Groups),
-    CONTACT("contact", "Contact", Icons.Outlined.MailOutline)
+    LEADERSHIP("leadership", "Leadership", CorporateIcons.Groups),
+    CONTACT("contact", "Contact", Icons.Outlined.Email),
+    SETTINGS("settings", "Settings", Icons.Outlined.Settings)
 }
 
 private const val DIVISION_DETAIL_ROUTE = "division/{divisionId}"
@@ -90,6 +96,7 @@ private const val DIVISION_DETAIL_ROUTE = "division/{divisionId}"
 @Composable
 fun KavenridgeAppShell(
     themePreference: ThemePreference,
+    hapticsEnabled: Boolean,
     inquiryFormState: InquiryFormUiState,
     viewModel: CorporateAppViewModel
 ) {
@@ -113,9 +120,19 @@ fun KavenridgeAppShell(
     val bottomItems = listOf(
         KavenridgeRoute.HOME,
         KavenridgeRoute.DIVISIONS,
+        KavenridgeRoute.FAQ,
         KavenridgeRoute.CORPORATE_FILM,
-        KavenridgeRoute.SOLUTIONS,
         KavenridgeRoute.CONTACT
+    )
+
+    val railItems = listOf(
+        KavenridgeRoute.HOME,
+        KavenridgeRoute.DIVISIONS,
+        KavenridgeRoute.SOLUTIONS,
+        KavenridgeRoute.FAQ,
+        KavenridgeRoute.CORPORATE_FILM,
+        KavenridgeRoute.CONTACT,
+        KavenridgeRoute.SETTINGS
     )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -129,56 +146,62 @@ fun KavenridgeAppShell(
                     drawerContainerColor = colors.surface,
                     drawerContentColor = colors.onSurface
                 ) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    KavenridgeLogo(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        emblemSize = 30.dp,
-                        showSubtitle = true
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = colors.outline)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    KavenridgeRoute.entries.forEach { dest ->
-                        NavigationDrawerItem(
-                            label = { Text(dest.label) },
-                            selected = currentRoute == dest.route,
-                            onClick = { navigateTopLevel(dest.route) },
-                            icon = { Icon(dest.icon, contentDescription = null) },
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-                    HorizontalDivider(color = colors.outline)
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
                     ) {
-                        Text(
-                            text = "APPEARANCE",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant
+                        Spacer(modifier = Modifier.height(20.dp))
+                        KavenridgeLogo(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            emblemSize = 30.dp,
+                            showSubtitle = true
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ThemePreference.entries.forEach { pref ->
-                                FilterChip(
-                                    selected = themePreference == pref,
-                                    onClick = { viewModel.setThemePreference(pref) },
-                                    label = {
-                                        Text(
-                                            text = when (pref) {
-                                                ThemePreference.SYSTEM -> "Auto"
-                                                ThemePreference.DARK -> "Dark"
-                                                ThemePreference.LIGHT -> "Light"
-                                            },
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    },
-                                    shape = CorporateSharpShape
-                                )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        HorizontalDivider(color = colors.outline)
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        KavenridgeRoute.entries.forEach { dest ->
+                            NavigationDrawerItem(
+                                label = { Text(dest.label) },
+                                selected = currentRoute == dest.route,
+                                onClick = { navigateTopLevel(dest.route) },
+                                icon = { Icon(dest.icon, contentDescription = null) },
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        HorizontalDivider(color = colors.outline)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "APPEARANCE",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ThemePreference.entries.forEach { pref ->
+                                    FilterChip(
+                                        selected = themePreference == pref,
+                                        onClick = { viewModel.setThemePreference(pref) },
+                                        label = {
+                                            Text(
+                                                text = when (pref) {
+                                                    ThemePreference.SYSTEM -> "Auto"
+                                                    ThemePreference.DARK -> "Dark"
+                                                    ThemePreference.LIGHT -> "Light"
+                                                },
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        },
+                                        shape = CorporateSharpShape
+                                    )
+                                }
                             }
                         }
                     }
@@ -213,6 +236,16 @@ fun KavenridgeAppShell(
                         },
                         title = {
                             KavenridgeLogo(emblemSize = 26.dp)
+                        },
+                        actions = {
+                            if (!isDetailRoute && currentRoute != KavenridgeRoute.SETTINGS.route) {
+                                IconButton(onClick = { navigateTopLevel(KavenridgeRoute.SETTINGS.route) }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Settings,
+                                        contentDescription = "Open Settings"
+                                    )
+                                }
+                            }
                         }
                     )
                 },
@@ -245,7 +278,7 @@ fun KavenridgeAppShell(
                             containerColor = colors.surface,
                             contentColor = colors.onSurface
                         ) {
-                            KavenridgeRoute.entries.forEach { item ->
+                            railItems.forEach { item ->
                                 NavigationRailItem(
                                     selected = currentRoute == item.route,
                                     onClick = { navigateTopLevel(item.route) },
@@ -273,7 +306,9 @@ fun KavenridgeAppShell(
                                 },
                                 onOpenSolutions = { navigateTopLevel(KavenridgeRoute.SOLUTIONS.route) },
                                 onOpenAbout = { navigateTopLevel(KavenridgeRoute.ABOUT.route) },
+                                onOpenCorporateProfile = { navigateTopLevel(KavenridgeRoute.CORPORATE_PROFILE.route) },
                                 onOpenLeadership = { navigateTopLevel(KavenridgeRoute.LEADERSHIP.route) },
+                                onOpenFaq = { navigateTopLevel(KavenridgeRoute.FAQ.route) },
                                 onOpenCorporateFilm = { navigateTopLevel(KavenridgeRoute.CORPORATE_FILM.route) },
                                 onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
@@ -281,6 +316,14 @@ fun KavenridgeAppShell(
 
                         composable(KavenridgeRoute.ABOUT.route) {
                             AboutScreen(
+                                onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
+                            )
+                        }
+
+                        composable(KavenridgeRoute.CORPORATE_PROFILE.route) {
+                            CorporateProfileScreen(
+                                onOpenDivisions = { navigateTopLevel(KavenridgeRoute.DIVISIONS.route) },
+                                onOpenLeadership = { navigateTopLevel(KavenridgeRoute.LEADERSHIP.route) },
                                 onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
                         }
@@ -324,6 +367,15 @@ fun KavenridgeAppShell(
                             )
                         }
 
+                        composable(KavenridgeRoute.FAQ.route) {
+                            FaqScreen(
+                                onOpenContactSupport = { category, topic ->
+                                    viewModel.prepareCategoryInquiry(category, topic)
+                                    navigateTopLevel(KavenridgeRoute.CONTACT.route)
+                                }
+                            )
+                        }
+
                         composable(KavenridgeRoute.LEADERSHIP.route) {
                             LeadershipScreen(
                                 onOpenCorporateInquiry = { category, topic ->
@@ -342,13 +394,28 @@ fun KavenridgeAppShell(
                         composable(KavenridgeRoute.CONTACT.route) {
                             ContactPartnershipsScreen(
                                 formState = inquiryFormState,
+                                hapticsEnabled = hapticsEnabled,
                                 onFullNameChange = viewModel::updateFullName,
                                 onOrganizationChange = viewModel::updateOrganization,
                                 onEmailChange = viewModel::updateEmail,
+                                onCountryChange = viewModel::updateCountry,
+                                onSubjectChange = viewModel::updateSubject,
                                 onCategorySelect = viewModel::selectCategory,
                                 onMessageChange = viewModel::updateMessage,
                                 onSubmitInquiry = viewModel::submitInquiry,
+                                onResetForm = viewModel::resetInquiryForm,
                                 onOpenCorporateFilm = { navigateTopLevel(KavenridgeRoute.CORPORATE_FILM.route) }
+                            )
+                        }
+
+                        composable(KavenridgeRoute.SETTINGS.route) {
+                            SettingsScreen(
+                                themePreference = themePreference,
+                                hapticsEnabled = hapticsEnabled,
+                                onSelectTheme = viewModel::setThemePreference,
+                                onToggleHaptics = viewModel::setHapticsEnabled,
+                                onOpenFaq = { navigateTopLevel(KavenridgeRoute.FAQ.route) },
+                                onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
                         }
                     }

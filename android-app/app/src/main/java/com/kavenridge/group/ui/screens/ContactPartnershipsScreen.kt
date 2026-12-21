@@ -20,9 +20,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -52,6 +51,7 @@ import com.kavenridge.group.data.model.InquiryFormUiState
 import com.kavenridge.group.data.model.InquirySubmissionState
 import com.kavenridge.group.data.repository.KavenridgeCorporateData
 import com.kavenridge.group.ui.components.CorporateCard
+import com.kavenridge.group.ui.components.CorporateIcons
 import com.kavenridge.group.ui.components.CorporateSectionHeader
 import com.kavenridge.group.ui.components.CorporateSharpShape
 import com.kavenridge.group.ui.components.OfficialMediaSection
@@ -64,39 +64,49 @@ import com.kavenridge.group.ui.theme.EmeraldVerified
 @Composable
 fun ContactPartnershipsScreen(
     formState: InquiryFormUiState,
+    hapticsEnabled: Boolean,
     onFullNameChange: (String) -> Unit,
     onOrganizationChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onCountryChange: (String) -> Unit,
+    onSubjectChange: (String) -> Unit,
     onCategorySelect: (InquiryCategory) -> Unit,
     onMessageChange: (String) -> Unit,
     onSubmitInquiry: () -> Unit,
+    onResetForm: () -> Unit,
     onOpenCorporateFilm: () -> Unit
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
 
-    LaunchedEffect(formState.submissionState) {
-        if (formState.submissionState is InquirySubmissionState.SubmittedSuccess) {
+    LaunchedEffect(formState.submissionState, hapticsEnabled) {
+        if (hapticsEnabled && formState.submissionState is InquirySubmissionState.ServerAcknowledged) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
 
-    fun launchPreFilledEmail() {
+    fun launchPreFilledEmail(referenceId: String? = null) {
         val body = buildString {
-            appendLine("Inquiry Category: ${formState.category.displayName}")
+            appendLine("Inquiry Category: ${formState.category.workerEnquiryType}")
+            if (referenceId != null) appendLine("Online Reference: $referenceId")
             if (formState.fullName.isNotBlank()) appendLine("Name: ${formState.fullName.trim()}")
-            if (formState.organization.isNotBlank()) appendLine("Organization: ${formState.organization.trim()}")
+            if (formState.organization.isNotBlank()) appendLine("Company / Organization: ${formState.organization.trim()}")
             if (formState.email.isNotBlank()) appendLine("Business Email: ${formState.email.trim()}")
+            if (formState.country.isNotBlank()) appendLine("Country / Region: ${formState.country.trim()}")
+            if (formState.subject.isNotBlank()) appendLine("Subject: ${formState.subject.trim()}")
             if (formState.message.isNotBlank()) {
                 appendLine()
                 appendLine(formState.message.trim())
             }
         }
+        val mailSubject = formState.subject.trim().ifBlank {
+            "${formState.category.displayName} — KAVENRIDGE GROUP OF INDUSTRIES"
+        }
         openBusinessEmail(
             context = context,
             email = KavenridgeCorporateData.CONTACT_EMAIL,
-            subject = "${formState.category.displayName} — KAVENRIDGE GROUP OF INDUSTRIES",
+            subject = mailSubject,
             body = body
         )
     }
@@ -125,7 +135,6 @@ fun ContactPartnershipsScreen(
                 )
             }
 
-            // Verified Direct Contacts Card (no invented physical office or phone numbers)
             item {
                 CorporateCard {
                     Column(
@@ -162,7 +171,7 @@ fun ContactPartnershipsScreen(
                                 border = BorderStroke(1.dp, colors.outline)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.MailOutline,
+                                    imageVector = Icons.Outlined.Email,
                                     contentDescription = null,
                                     tint = colors.onSurface,
                                     modifier = Modifier.size(16.dp)
@@ -184,7 +193,6 @@ fun ContactPartnershipsScreen(
                 }
             }
 
-            // Inquiry Form
             item {
                 CorporateCard {
                     Column(
@@ -267,6 +275,34 @@ fun ContactPartnershipsScreen(
                         )
 
                         OutlinedTextField(
+                            value = formState.country,
+                            onValueChange = onCountryChange,
+                            label = { Text("Country / Region *") },
+                            isError = formState.fieldErrors.containsKey("country"),
+                            supportingText = formState.fieldErrors["country"]?.let { err -> { Text(err) } },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Words,
+                                imeAction = ImeAction.Next
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
+                            value = formState.subject,
+                            onValueChange = onSubjectChange,
+                            label = { Text("Subject (min 4 characters) *") },
+                            isError = formState.fieldErrors.containsKey("subject"),
+                            supportingText = formState.fieldErrors["subject"]?.let { err -> { Text(err) } },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Sentences,
+                                imeAction = ImeAction.Next
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
                             value = formState.message,
                             onValueChange = onMessageChange,
                             label = { Text("Inquiry Message (min 20 characters) *") },
@@ -281,27 +317,60 @@ fun ContactPartnershipsScreen(
                         )
 
                         when (val status = formState.submissionState) {
-                            is InquirySubmissionState.SubmittedSuccess -> {
+                            is InquirySubmissionState.ServerAcknowledged -> {
                                 Surface(
                                     color = EmeraldVerified.copy(alpha = 0.12f),
                                     shape = CorporateSharpShape,
                                     border = BorderStroke(1.dp, EmeraldVerified.copy(alpha = 0.55f))
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.CheckCircleOutline,
-                                            contentDescription = null,
-                                            tint = EmeraldVerified
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.CheckCircle,
+                                                contentDescription = null,
+                                                tint = EmeraldVerified
+                                            )
+                                            Text(
+                                                text = if (formState.duplicateBlockedNotice) {
+                                                    "Duplicate Submission Prevented (Reference: ${status.referenceId})"
+                                                } else {
+                                                    "Server Reference Issued: ${status.referenceId}"
+                                                },
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = colors.onSurface
+                                            )
+                                        }
                                         Text(
-                                            text = "Inquiry submitted securely to KAVENRIDGE (Reference: ${status.referenceId}).",
+                                            text = "The API endpoint acknowledged this enquiry over HTTPS (${status.referenceId}). Note: Permanent server storage depends on the external KAVENRIDGE_STORE KV binding being enabled on the Cloudflare Worker; for guaranteed inbox delivery, you may also send a copy directly via your email app.",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = colors.onSurface
+                                            color = colors.onBackground
                                         )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            OutlinedButton(
+                                                onClick = { launchPreFilledEmail(status.referenceId) },
+                                                shape = CorporateSharpShape,
+                                                modifier = Modifier.weight(1f),
+                                                border = BorderStroke(1.dp, colors.outline)
+                                            ) {
+                                                Text("Send Email Copy", color = colors.onSurface, maxLines = 1)
+                                            }
+                                            OutlinedButton(
+                                                onClick = onResetForm,
+                                                shape = CorporateSharpShape,
+                                                border = BorderStroke(1.dp, colors.outline)
+                                            ) {
+                                                Text("New Inquiry", color = colors.onSurface, maxLines = 1)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -321,12 +390,16 @@ fun ContactPartnershipsScreen(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Outlined.ErrorOutline,
+                                                imageVector = CorporateIcons.ErrorOutline,
                                                 contentDescription = null,
                                                 tint = AmberNotice
                                             )
                                             Text(
-                                                text = "Online Submission Not Confirmed",
+                                                text = if (status.isTimeout) {
+                                                    "Request Timed Out"
+                                                } else {
+                                                    "Online Submission Not Confirmed"
+                                                },
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = colors.onSurface
                                             )

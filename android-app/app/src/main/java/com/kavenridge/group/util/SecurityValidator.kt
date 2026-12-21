@@ -2,6 +2,7 @@ package com.kavenridge.group.util
 
 import com.kavenridge.group.data.model.InquiryCategory
 import java.net.URI
+import java.security.MessageDigest
 
 data class InquiryValidationResult(
     val isValid: Boolean,
@@ -9,6 +10,8 @@ data class InquiryValidationResult(
     val sanitizedFullName: String,
     val sanitizedOrganization: String,
     val sanitizedEmail: String,
+    val sanitizedCountry: String,
+    val sanitizedSubject: String,
     val sanitizedMessage: String,
     val category: InquiryCategory
 )
@@ -60,12 +63,16 @@ object SecurityValidator {
         fullName: String,
         organization: String,
         email: String,
+        country: String,
         category: InquiryCategory,
+        subject: String,
         message: String
     ): InquiryValidationResult {
         val cleanName = sanitizeSingleLineInput(fullName, 120)
         val cleanOrg = sanitizeSingleLineInput(organization, 160)
         val cleanEmail = sanitizeSingleLineInput(email, 254)
+        val cleanCountry = sanitizeSingleLineInput(country, 100)
+        val cleanSubject = sanitizeSingleLineInput(subject, 160)
         val cleanMessage = sanitizeMessageInput(message, 4000)
 
         val errors = linkedMapOf<String, String>()
@@ -78,6 +85,12 @@ object SecurityValidator {
         if (!isValidBusinessEmail(cleanEmail)) {
             errors["email"] = "Please enter a valid business email address."
         }
+        if (cleanCountry.length < 2) {
+            errors["country"] = "Please enter your country or region (at least 2 characters)."
+        }
+        if (cleanSubject.length < 4) {
+            errors["subject"] = "Please enter an inquiry subject (at least 4 characters)."
+        }
         if (cleanMessage.length < 20) {
             errors["message"] = "Please provide at least 20 characters describing your inquiry."
         }
@@ -88,8 +101,32 @@ object SecurityValidator {
             sanitizedFullName = cleanName,
             sanitizedOrganization = cleanOrg,
             sanitizedEmail = cleanEmail,
+            sanitizedCountry = cleanCountry,
+            sanitizedSubject = cleanSubject,
             sanitizedMessage = cleanMessage,
             category = category
         )
+    }
+
+    fun computeSubmissionSignature(
+        fullName: String,
+        organization: String,
+        email: String,
+        country: String,
+        category: InquiryCategory,
+        subject: String,
+        message: String
+    ): String {
+        val canonical = listOf(
+            sanitizeSingleLineInput(fullName, 120).lowercase(),
+            sanitizeSingleLineInput(organization, 160).lowercase(),
+            sanitizeSingleLineInput(email, 254).lowercase(),
+            sanitizeSingleLineInput(country, 100).lowercase(),
+            category.name,
+            sanitizeSingleLineInput(subject, 160).lowercase(),
+            sanitizeMessageInput(message, 4000)
+        ).joinToString("|")
+        val digest = MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
     }
 }

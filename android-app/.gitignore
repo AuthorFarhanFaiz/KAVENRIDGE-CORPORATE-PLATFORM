@@ -1,0 +1,16 @@
+# Android Studio / Gradle local artifacts and private signing files
+*.iml
+.gradle/
+.kotlin/
+local.properties
+app/build/
+build/
+captures/
+.cxx/
+.idea/
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+apk-output/*.idsig

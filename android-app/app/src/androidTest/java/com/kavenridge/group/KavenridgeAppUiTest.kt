@@ -1,5 +1,7 @@
 package com.kavenridge.group
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -7,13 +9,13 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.kavenridge.group.data.network.ContactSubmissionPayload
+import com.kavenridge.group.data.network.ContactSubmissionReceipt
 import com.kavenridge.group.data.network.CorporateContactGateway
 import com.kavenridge.group.ui.navigation.KavenridgeAppShell
 import com.kavenridge.group.ui.theme.KavenridgeTheme
 import com.kavenridge.group.ui.viewmodel.CorporateAppViewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import org.junit.Rule
 import org.junit.Test
 
@@ -25,17 +27,19 @@ class KavenridgeAppUiTest {
     private fun launchTestShell(): CorporateAppViewModel {
         val vm = CorporateAppViewModel(
             contactGateway = object : CorporateContactGateway {
-                override suspend fun submitInquiry(payload: ContactSubmissionPayload): Result<String> {
+                override suspend fun submitInquiry(payload: ContactSubmissionPayload): Result<ContactSubmissionReceipt> {
                     return Result.failure(IllegalStateException("Offline test mode"))
                 }
             }
         )
         composeRule.setContent {
             val theme by vm.themePreference.collectAsState()
+            val haptics by vm.hapticsEnabled.collectAsState()
             val formState by vm.inquiryForm.collectAsState()
             KavenridgeTheme(themePreference = theme) {
                 KavenridgeAppShell(
                     themePreference = theme,
+                    hapticsEnabled = haptics,
                     inquiryFormState = formState,
                     viewModel = vm
                 )
@@ -45,7 +49,7 @@ class KavenridgeAppUiTest {
     }
 
     @Test
-    fun homeAndNavigationAcrossCoreScreensWorks() {
+    fun homeAndNavigationAcrossCoreScreensAndFaqWorks() {
         launchTestShell()
 
         composeRule.onNodeWithText("Engineering Strength. Global Progress.").assertIsDisplayed()
@@ -53,6 +57,12 @@ class KavenridgeAppUiTest {
         // Navigate to Divisions via bottom bar / rail
         composeRule.onAllNodesWithText("Divisions").onFirst().performClick()
         composeRule.onNodeWithText("Electrical Engineering & Power Systems").assertIsDisplayed()
+
+        // Navigate to FAQ and verify search works
+        composeRule.onAllNodesWithText("FAQ").onFirst().performClick()
+        composeRule.onNodeWithText("Frequently Asked Questions").assertIsDisplayed()
+        composeRule.onNodeWithText("Search questions, divisions, or keywords").performTextInput("Farhan Faiz")
+        composeRule.onNodeWithText("Who is the Founder and CEO of KAVENRIDGE GROUP OF INDUSTRIES?").assertIsDisplayed()
 
         // Navigate to Official Corporate Film
         composeRule.onAllNodesWithText("Film").onFirst().performClick()

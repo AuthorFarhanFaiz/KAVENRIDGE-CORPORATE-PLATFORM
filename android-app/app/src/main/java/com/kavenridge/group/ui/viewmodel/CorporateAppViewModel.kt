@@ -9,6 +9,7 @@ import com.kavenridge.group.data.model.InquiryFormUiState
 import com.kavenridge.group.data.model.InquirySubmissionState
 import com.kavenridge.group.data.model.ThemePreference
 import com.kavenridge.group.data.network.ContactSubmissionPayload
+import com.kavenridge.group.data.network.ContactTimeoutException
 import com.kavenridge.group.data.network.CorporateContactGateway
 import com.kavenridge.group.data.network.HttpsCorporateContactService
 import com.kavenridge.group.data.preferences.ThemePreferencesRepository
@@ -27,6 +28,7 @@ class CorporateAppViewModel(
 ) : ViewModel() {
 
     private val fallbackTheme = MutableStateFlow(ThemePreference.SYSTEM)
+    private val fallbackHaptics = MutableStateFlow(true)
 
     val themePreference: StateFlow<ThemePreference> =
         themePreferencesRepository?.themePreference?.stateIn(
@@ -35,8 +37,19 @@ class CorporateAppViewModel(
             initialValue = ThemePreference.SYSTEM
         ) ?: fallbackTheme.asStateFlow()
 
+    val hapticsEnabled: StateFlow<Boolean> =
+        themePreferencesRepository?.hapticsEnabled?.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = true
+        ) ?: fallbackHaptics.asStateFlow()
+
     private val _inquiryForm = MutableStateFlow(InquiryFormUiState())
     val inquiryForm: StateFlow<InquiryFormUiState> = _inquiryForm.asStateFlow()
+
+    private var lastSubmittedSignature: String? = null
+    private var lastReferenceId: String? = null
+    private var lastSubmittedAt: String? = null
 
     fun setThemePreference(preference: ThemePreference) {
         if (themePreferencesRepository != null) {
@@ -48,12 +61,23 @@ class CorporateAppViewModel(
         }
     }
 
+    fun setHapticsEnabled(enabled: Boolean) {
+        if (themePreferencesRepository != null) {
+            viewModelScope.launch {
+                themePreferencesRepository.setHapticsEnabled(enabled)
+            }
+        } else {
+            fallbackHaptics.value = enabled
+        }
+    }
+
     fun updateFullName(value: String) {
         _inquiryForm.update { state ->
             state.copy(
                 fullName = value,
                 fieldErrors = state.fieldErrors - "fullName",
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
@@ -63,7 +87,8 @@ class CorporateAppViewModel(
             state.copy(
                 organization = value,
                 fieldErrors = state.fieldErrors - "organization",
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
@@ -73,7 +98,30 @@ class CorporateAppViewModel(
             state.copy(
                 email = value,
                 fieldErrors = state.fieldErrors - "email",
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
+            )
+        }
+    }
+
+    fun updateCountry(value: String) {
+        _inquiryForm.update { state ->
+            state.copy(
+                country = value,
+                fieldErrors = state.fieldErrors - "country",
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
+            )
+        }
+    }
+
+    fun updateSubject(value: String) {
+        _inquiryForm.update { state ->
+            state.copy(
+                subject = value,
+                fieldErrors = state.fieldErrors - "subject",
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
@@ -82,7 +130,8 @@ class CorporateAppViewModel(
         _inquiryForm.update { state ->
             state.copy(
                 category = category,
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
@@ -92,13 +141,15 @@ class CorporateAppViewModel(
             state.copy(
                 message = value,
                 fieldErrors = state.fieldErrors - "message",
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
 
     fun prepareDivisionInquiry(division: BusinessDivision) {
         _inquiryForm.update { state ->
+            val subject = if (state.subject.isBlank()) division.title else state.subject
             val prompt = if (state.message.isBlank()) {
                 "Inquiry regarding ${division.title}: "
             } else {
@@ -106,15 +157,18 @@ class CorporateAppViewModel(
             }
             state.copy(
                 category = division.defaultInquiryCategory,
+                subject = subject,
                 message = prompt,
                 fieldErrors = emptyMap(),
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
 
     fun prepareCategoryInquiry(category: InquiryCategory, topic: String? = null) {
         _inquiryForm.update { state ->
+            val subject = if (state.subject.isBlank() && !topic.isNullOrBlank()) topic else state.subject
             val prompt = if (state.message.isBlank() && !topic.isNullOrBlank()) {
                 "Inquiry regarding $topic: "
             } else {
@@ -122,9 +176,11 @@ class CorporateAppViewModel(
             }
             state.copy(
                 category = category,
+                subject = subject,
                 message = prompt,
                 fieldErrors = emptyMap(),
-                submissionState = InquirySubmissionState.Idle
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
             )
         }
     }
@@ -137,46 +193,86 @@ class CorporateAppViewModel(
             fullName = current.fullName,
             organization = current.organization,
             email = current.email,
+            country = current.country,
             category = current.category,
+            subject = current.subject,
             message = current.message
         )
 
         if (!validation.isValid) {
-            _inquiryForm.update { it.copy(fieldErrors = validation.fieldErrors) }
+            _inquiryForm.update {
+                it.copy(
+                    fieldErrors = validation.fieldErrors,
+                    duplicateBlockedNotice = false
+                )
+            }
+            return
+        }
+
+        val signature = SecurityValidator.computeSubmissionSignature(
+            fullName = validation.sanitizedFullName,
+            organization = validation.sanitizedOrganization,
+            email = validation.sanitizedEmail,
+            country = validation.sanitizedCountry,
+            category = validation.category,
+            subject = validation.sanitizedSubject,
+            message = validation.sanitizedMessage
+        )
+
+        if (signature == lastSubmittedSignature && lastReferenceId != null) {
+            _inquiryForm.update {
+                it.copy(
+                    duplicateBlockedNotice = true,
+                    submissionState = InquirySubmissionState.ServerAcknowledged(
+                        referenceId = lastReferenceId!!,
+                        submittedAt = lastSubmittedAt.orEmpty()
+                    )
+                )
+            }
             return
         }
 
         _inquiryForm.update {
             it.copy(
                 fieldErrors = emptyMap(),
+                duplicateBlockedNotice = false,
                 submissionState = InquirySubmissionState.Submitting
             )
         }
 
         viewModelScope.launch {
-            val subject = "${validation.category.displayName} — ${validation.sanitizedOrganization}"
             val result = contactGateway.submitInquiry(
                 ContactSubmissionPayload(
                     fullName = validation.sanitizedFullName,
                     organization = validation.sanitizedOrganization,
                     email = validation.sanitizedEmail,
+                    country = validation.sanitizedCountry,
                     category = validation.category,
-                    subject = subject,
+                    subject = validation.sanitizedSubject,
                     message = validation.sanitizedMessage
                 )
             )
 
-            result.onSuccess { referenceId ->
-                _inquiryForm.value = InquiryFormUiState(
-                    category = validation.category,
-                    submissionState = InquirySubmissionState.SubmittedSuccess(referenceId)
-                )
+            result.onSuccess { receipt ->
+                lastSubmittedSignature = signature
+                lastReferenceId = receipt.referenceId
+                lastSubmittedAt = receipt.submittedAt
+                _inquiryForm.update {
+                    it.copy(
+                        submissionState = InquirySubmissionState.ServerAcknowledged(
+                            referenceId = receipt.referenceId,
+                            submittedAt = receipt.submittedAt
+                        )
+                    )
+                }
             }.onFailure { error ->
+                val isTimeout = error is ContactTimeoutException
                 _inquiryForm.update {
                     it.copy(
                         submissionState = InquirySubmissionState.BackendUnavailableError(
                             message = error.message
                                 ?: "Online submission could not be confirmed. Use Direct Email below to send via your mail app.",
+                            isTimeout = isTimeout,
                             canHandoffToEmail = true
                         )
                     )
@@ -185,8 +281,17 @@ class CorporateAppViewModel(
         }
     }
 
+    fun resetInquiryForm() {
+        _inquiryForm.value = InquiryFormUiState(category = _inquiryForm.value.category)
+    }
+
     fun dismissStatus() {
-        _inquiryForm.update { it.copy(submissionState = InquirySubmissionState.Idle) }
+        _inquiryForm.update {
+            it.copy(
+                submissionState = InquirySubmissionState.Idle,
+                duplicateBlockedNotice = false
+            )
+        }
     }
 
     class Factory(

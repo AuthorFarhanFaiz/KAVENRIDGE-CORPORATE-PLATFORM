@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +49,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.kavenridge.group.R
 import com.kavenridge.group.data.repository.KavenridgeCorporateData
 import com.kavenridge.group.ui.components.CorporateCard
+import com.kavenridge.group.ui.components.CorporateIcons
 import com.kavenridge.group.ui.components.CorporateSectionHeader
 import com.kavenridge.group.ui.components.CorporateSharpShape
 import com.kavenridge.group.ui.components.KavenridgeLogo
@@ -252,7 +252,7 @@ fun CorporateFilmScreen(
                                     border = BorderStroke(1.dp, colors.outline)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.PlayCircleOutline,
+                                        imageVector = CorporateIcons.PlayCircleOutline,
                                         contentDescription = null,
                                         tint = colors.onSurface,
                                         modifier = Modifier.size(18.dp)

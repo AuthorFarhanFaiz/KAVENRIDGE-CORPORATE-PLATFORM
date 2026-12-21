@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +42,7 @@ import com.kavenridge.group.R
 import com.kavenridge.group.data.model.BusinessDivision
 import com.kavenridge.group.data.repository.KavenridgeCorporateData
 import com.kavenridge.group.ui.components.CorporateCard
+import com.kavenridge.group.ui.components.CorporateIcons
 import com.kavenridge.group.ui.components.CorporateSectionHeader
 import com.kavenridge.group.ui.components.CorporateSharpShape
 import com.kavenridge.group.ui.components.KavenridgeLogo
@@ -60,7 +60,9 @@ fun HomeScreen(
     onOpenDivisionDetail: (BusinessDivision) -> Unit,
     onOpenSolutions: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenCorporateProfile: () -> Unit,
     onOpenLeadership: () -> Unit,
+    onOpenFaq: () -> Unit,
     onOpenCorporateFilm: () -> Unit,
     onOpenContact: () -> Unit
 ) {
@@ -210,7 +212,7 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.PlayCircleOutline,
+                                            imageVector = CorporateIcons.PlayCircleOutline,
                                             contentDescription = null,
                                             tint = PureWhite,
                                             modifier = Modifier.size(20.dp)
@@ -416,19 +418,32 @@ fun HomeScreen(
                         title = "Building Credible Industrial Foundations",
                         subtitle = KavenridgeCorporateData.STRATEGIC_VISION_SUMMARY
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         Text(
-                            text = "About KAVENRIDGE →",
+                            text = "About Us →",
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.onSurface,
                             modifier = Modifier.clickable { onOpenAbout() }
                         )
                         Text(
-                            text = "Executive Leadership →",
+                            text = "Corporate Profile →",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurface,
+                            modifier = Modifier.clickable { onOpenCorporateProfile() }
+                        )
+                        Text(
+                            text = "Leadership →",
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.onSurface,
                             modifier = Modifier.clickable { onOpenLeadership() }
                         )
+                    }
+                    OutlinedButton(
+                        onClick = onOpenFaq,
+                        shape = CorporateSharpShape,
+                        border = BorderStroke(1.dp, colors.outline)
+                    ) {
+                        Text("Explore 108-Question Corporate FAQ →", color = colors.onSurface)
                     }
                 }
                 HorizontalDivider(color = colors.outline)
