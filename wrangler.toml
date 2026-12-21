@@ -1,4 +1,4 @@
-name = "kavenridge-corporate-web"
+name = "kavenridge-corporate-platform"
 main = "worker/index.ts"
 compatibility_date = "2025-05-01"
 
