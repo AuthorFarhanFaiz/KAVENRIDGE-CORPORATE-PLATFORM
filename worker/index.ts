@@ -185,7 +185,7 @@ export async function handleContactSubmission(
     );
     return jsonResponse(
       {
-        error: `Online enquiry service is not fully configured yet. Please send your enquiry directly to ${DEFAULT_CONTACT_TO_EMAIL} using the Email App button.`,
+        error: `Online enquiry service is not fully configured yet. Please contact us directly at contact@kavenridge.site.`,
         stored: false,
         emailDelivered: false,
       },
@@ -219,7 +219,7 @@ export async function handleContactSubmission(
     console.error('KV storage write failed:', err);
     return jsonResponse(
       {
-        error: `Unable to save your enquiry securely right now. Please send directly to ${toEmail} via Email App.`,
+        error: `Unable to save your enquiry securely right now. Please contact us directly at contact@kavenridge.site.`,
         stored: false,
         emailDelivered: false,
       },
@@ -230,7 +230,10 @@ export async function handleContactSubmission(
   // Step 2: Deliver transactional email to kavenridge.group@gmail.com via Resend API
   const emailSubject = `[KAVENRIDGE Enquiry ${referenceId}] ${enquiryType}: ${subject}`;
   const plainTextBody = [
-    'KAVENRIDGE GROUP OF INDUSTRIES — Business Enquiry',
+    'KAVENRIDGE GROUP OF INDUSTRIES — Corporate Correspondence',
+    'Engineering Strength. Global Progress.',
+    'https://kavenridge.site',
+    'Official contact: contact@kavenridge.site',
     `Reference ID: ${referenceId}`,
     `Submitted At (UTC): ${submittedAt}`,
     `Enquiry Type: ${enquiryType}`,
@@ -245,21 +248,38 @@ export async function handleContactSubmission(
   ].join('\n');
 
   const htmlBody = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0B1B2B; max-width: 680px; margin: 0 auto; padding: 24px; border: 1px solid #DCE2E8;">
-      <p style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #525F6E; margin: 0 0 6px;">KAVENRIDGE GROUP OF INDUSTRIES</p>
-      <h2 style="margin: 0 0 18px; font-size: 20px; color: #071321;">New Corporate Enquiry (${escapeHtml(referenceId)})</h2>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px;">
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600; width: 170px;">Reference ID</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(referenceId)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Submitted (UTC)</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(submittedAt)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Enquiry Type</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(enquiryType)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Full Name</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(fullName)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Company</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(company)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Business Email</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Country</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(country)}</td></tr>
-        <tr><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8; font-weight: 600;">Subject</td><td style="padding: 6px 8px; border-bottom: 1px solid #DCE2E8;">${escapeHtml(subject)}</td></tr>
+    <div style="margin:0;padding:28px 12px;background:#F1F4F7;font-family:Arial,Helvetica,sans-serif;color:#172536;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:680px;margin:0 auto;background:#FFFFFF;border:1px solid #D9E0E7;border-collapse:collapse;">
+        <tr><td style="padding:30px 34px 24px;background:#071321;">
+          <img src="https://kavenridge.site/x-brand-kit/kavenridge_x_profile_400x400.png" width="64" height="64" alt="KAVENRIDGE emblem" style="display:block;width:64px;height:64px;object-fit:contain;border:0;margin:0 0 18px;">
+          <div style="font-size:12px;line-height:1.5;letter-spacing:2px;text-transform:uppercase;color:#D0D7DF;font-weight:700;">KAVENRIDGE GROUP OF INDUSTRIES</div>
+          <div style="font-size:11px;line-height:1.6;letter-spacing:1.4px;color:#AAB6C4;margin-top:5px;">ENGINEERING STRENGTH. GLOBAL PROGRESS.</div>
+        </td></tr>
+        <tr><td style="padding:32px 34px 12px;">
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#647386;font-weight:700;">Corporate correspondence</div>
+          <h1 style="font-size:25px;line-height:1.25;color:#071321;margin:10px 0 8px;">New Corporate Enquiry</h1>
+          <p style="font-size:14px;line-height:1.7;color:#536274;margin:0;">A new enquiry has been submitted through the official KAVENRIDGE website. Review the details below and reply directly to the sender using this email's Reply function.</p>
+          <div style="display:inline-block;margin-top:18px;padding:9px 13px;background:#EEF2F6;border:1px solid #D9E0E7;color:#172536;font-size:12px;font-weight:700;letter-spacing:.5px;">REFERENCE&nbsp; ${escapeHtml(referenceId)}</div>
+        </td></tr>
+        <tr><td style="padding:18px 34px 30px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;font-size:13px;">
+            <tr><td style="width:34%;padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Submitted (UTC)</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(submittedAt)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Enquiry type</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(enquiryType)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Full name</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(fullName)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Company</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(company)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Business email</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;"><a href="mailto:${escapeHtml(email)}" style="color:#173D63;">${escapeHtml(email)}</a></td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Country / region</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(country)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Subject</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(subject)}</td></tr>
+          </table>
+          <h2 style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#647386;margin:26px 0 10px;">Message</h2>
+          <div style="padding:18px;background:#F5F7F9;border:1px solid #E1E6EB;color:#263648;font-size:14px;line-height:1.75;white-space:pre-wrap;">${escapeHtml(message)}</div>
+        </td></tr>
+        <tr><td style="padding:22px 34px;background:#071321;color:#D0D7DF;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;">KAVENRIDGE GROUP OF INDUSTRIES</div>
+          <div style="font-size:12px;line-height:1.8;color:#AAB6C4;margin-top:7px;">Official correspondence: <a href="mailto:contact@kavenridge.site" style="color:#FFFFFF;text-decoration:underline;">contact@kavenridge.site</a><br><a href="https://kavenridge.site" style="color:#FFFFFF;text-decoration:underline;">kavenridge.site</a></div>
+          <div style="font-size:10px;line-height:1.6;color:#8290A0;margin-top:14px;">This notification contains information submitted through the KAVENRIDGE corporate enquiry form. Please handle the information as confidential business correspondence.</div>
+        </td></tr>
       </table>
-      <p style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #525F6E; margin: 0 0 8px;">Message</p>
-      <div style="padding: 14px; background: #F4F6F8; border: 1px solid #DCE2E8; white-space: pre-wrap; font-size: 14px; line-height: 1.55;">${escapeHtml(message)}</div>
     </div>
   `.trim();
 
@@ -311,7 +331,7 @@ export async function handleContactSubmission(
       }
       return jsonResponse(
         {
-          error: `Your enquiry was logged (${referenceId}), but automated email delivery to ${toEmail} could not be confirmed. Please tap Email App to send directly.`,
+          error: `Your enquiry was logged (${referenceId}), but automated email delivery to ${toEmail} could not be confirmed. Please contact us directly at contact@kavenridge.site.`,
           referenceId,
           stored: true,
           emailDelivered: false,
@@ -361,7 +381,7 @@ export async function handleContactSubmission(
     }
     return jsonResponse(
       {
-        error: `Your enquiry was logged (${referenceId}), but automated email delivery timed out or failed. Please tap Email App to send directly to ${toEmail}.`,
+        error: `Your enquiry was logged (${referenceId}), but automated email delivery timed out or failed. Please contact us directly at contact@kavenridge.site.`,
         referenceId,
         stored: true,
         emailDelivered: false,
