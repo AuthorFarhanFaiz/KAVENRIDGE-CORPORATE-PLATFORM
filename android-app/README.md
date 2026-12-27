@@ -1,7 +1,7 @@
-# KAVENRIDGE GROUP OF INDUSTRIES — Android Application (v2.1.0)
+# KAVENRIDGE GROUP OF INDUSTRIES — Android Application (v2.2.0)
 
 **Application ID:** `com.kavenridge.group`  
-**Version:** `2.1.0` (`versionCode = 3`)  
+**Version:** `2.2.0` (`versionCode = 4`)  
 **Min SDK:** 26 (Android 8.0) · **Target / Compile SDK:** 35 (Android 15)  
 **Architecture:** Kotlin 2.1.0 · Jetpack Compose (BOM `2025.01.00`) · Material 3 · StateFlow · Jetpack DataStore
 
@@ -12,9 +12,9 @@
 - **Company:** `KAVENRIDGE GROUP OF INDUSTRIES`
 - **Tagline:** `Engineering Strength. Global Progress.`
 - **Founder & CEO:** `Farhan Faiz`
-- **Official Business Email:** `kavenridge.group@gmail.com`
-- **Official Website (Worker Platform):** `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev`
-  *(Configurable via `KAVENRIDGE_WEBSITE_URL` in `app/build.gradle.kts` — defaulted away from `kavenridge.site` while custom domain DNS is inactive.)*
+- **Official Business Email:** `contact@kavenridge.site`
+- **Official Website:** `https://kavenridge.site`
+- **Contact API:** `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/api/contact`
 - **Official YouTube Channel:** `https://youtube.com/@kavenridge_group`
 - **Official Corporate Film Short:** `https://youtube.com/shorts/2jBQbgywVec?si=oqTe00wtlXejLewL`
 - **Official X Profile:** `https://x.com/KavenridgeGroup`
@@ -32,11 +32,11 @@
 6. **Partnerships & OEM Collaboration** (`PartnershipsOemScreen.kt`) — 6 strategic collaboration tracks and 3 OEM/supplier equipment qualification domains.
 7. **Dedicated FAQ Knowledge Base** (`FaqScreen.kt`, `KavenridgeFaqData.kt`) — **108 questions across 18 categories**, real-time keyword & category filtering, Expand/Collapse All, animated cards, Copy Answer, Share Q&A, clickable Related Questions, and empty-search support CTA.
 8. **Executive Leadership** (`LeadershipScreen.kt`) — Verified Founder & CEO profile (`Farhan Faiz`) and strict governance disclosure standard.
-9. **Corporate Film** (`CorporateFilmScreen.kt`) — Verified external playback on YouTube and X plus optional HTTPS MP4 stream support via build-time `KAVENRIDGE_FILM_MP4_URL`.
+9. **Corporate Film** (`CorporateFilmScreen.kt`) — Embedded corporate film playback within the app; no external video-download route is presented.
 10. **Contact & Partnerships** (`ContactPartnershipsScreen.kt`) — 7-field Worker `/api/contact` integration supporting all 7 categories (`General Business Enquiry` through `Other`), input sanitization, email validation, SHA-256 duplicate-submission prevention, timeout detection, honest receipt notice, and `mailto:` email handoff.
 11. **Privacy Policy** (`LegalDocumentScreen.kt`) — Offline corporate disclosure covering zero tracking, minimal permissions, backup exclusion, and HTTPS enquiry routing.
 12. **Terms of Use** (`LegalDocumentScreen.kt`) — Offline governance terms distinguishing planned capabilities from binding engagements.
-13. **Settings & App Info** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System Default`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, security posture summary, in-app legal navigation, and build metadata (`2.1.0`, Build `3`).
+13. **Settings & App Info** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System Default`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, security posture summary, in-app legal navigation, and build metadata (`2.2.0`, Build `4`).
 
 ---
 
@@ -69,7 +69,6 @@ Never store private keystores or credentials in source control.
 3. To override platform origins securely at build time:
    - `KAVENRIDGE_API_BASE_URL`
    - `KAVENRIDGE_WEBSITE_URL`
-   - `KAVENRIDGE_FILM_MP4_URL`
 
 ---
 

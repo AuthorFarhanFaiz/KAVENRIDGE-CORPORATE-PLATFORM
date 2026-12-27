@@ -84,7 +84,8 @@ sealed interface InquirySubmissionState {
     data object Submitting : InquirySubmissionState
     data class ServerAcknowledged(
         val referenceId: String,
-        val submittedAt: String
+        val submittedAt: String,
+        val confirmationEmailDelivered: Boolean = false
     ) : InquirySubmissionState
     data class BackendUnavailableError(
         val message: String,

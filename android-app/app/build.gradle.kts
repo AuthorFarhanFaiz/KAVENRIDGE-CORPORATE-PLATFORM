@@ -21,8 +21,8 @@ android {
         applicationId = "com.kavenridge.group"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -31,21 +31,15 @@ android {
             ?.takeIf { it.startsWith("https://") }
             ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
 
-        // Single maintainable website configuration: uses verified Worker URL while custom domain DNS is inactive.
+        // Official public website origin; API submissions continue through the dedicated Worker endpoint.
         val websiteOrigin = System.getenv("KAVENRIDGE_WEBSITE_URL")
             ?.trim()
             ?.takeIf { it.startsWith("https://") }
-            ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
-
-        val filmMp4Url = System.getenv("KAVENRIDGE_FILM_MP4_URL")
-            ?.trim()
-            ?.takeIf { it.startsWith("https://") }
-            ?: ""
+            ?: "https://kavenridge.site"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiOrigin\"")
         buildConfigField("String", "WEBSITE_URL", "\"$websiteOrigin\"")
-        buildConfigField("String", "CONTACT_EMAIL", "\"kavenridge.group@gmail.com\"")
-        buildConfigField("String", "CORPORATE_FILM_MP4_URL", "\"$filmMp4Url\"")
+        buildConfigField("String", "CONTACT_EMAIL", "\"contact@kavenridge.site\"")
     }
 
     signingConfigs {
@@ -68,7 +62,7 @@ android {
                     storeFile = if (resolved.exists()) resolved else file(envPath)
                     storePassword = System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
                     keyAlias = System.getenv("KAVENRIDGE_KEYSTORE_ALIAS")
-                    keyPassword = System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
+                    keyPassword = System.getenv("KAVENRIDGE_KEY_PASSWORD") ?: System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
                 }
             }
         }

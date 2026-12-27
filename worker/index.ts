@@ -20,9 +20,10 @@ export interface Env {
   RESEND_API_KEY?: string;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
+  CONTACT_NO_REPLY_EMAIL?: string;
 }
 
-export const DEFAULT_CONTACT_TO_EMAIL = 'contact@kavenridge.site';
+export const DEFAULT_CONTACT_TO_EMAIL = 'kavenridge.group@gmail.com';
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -162,6 +163,8 @@ export async function handleContactSubmission(
   const resendApiKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
   const fromEmail =
     typeof env.CONTACT_FROM_EMAIL === 'string' ? env.CONTACT_FROM_EMAIL.trim() : '';
+  const noReplyEmail =
+    typeof env.CONTACT_NO_REPLY_EMAIL === 'string' ? env.CONTACT_NO_REPLY_EMAIL.trim() : '';
   const toEmail =
     (typeof env.CONTACT_TO_EMAIL === 'string' ? env.CONTACT_TO_EMAIL.trim() : '') ||
     DEFAULT_CONTACT_TO_EMAIL;
@@ -172,14 +175,19 @@ export async function handleContactSubmission(
     isPlaceholderConfig(resendApiKey) ||
     !fromEmail ||
     isPlaceholderConfig(fromEmail) ||
+    !noReplyEmail ||
+    isPlaceholderConfig(noReplyEmail) ||
+    !EMAIL_REGEX.test(fromEmail) ||
+    !EMAIL_REGEX.test(noReplyEmail) ||
     !EMAIL_REGEX.test(toEmail)
   ) {
     console.error(
-      'Contact submission blocked: missing KAVENRIDGE_STORE, RESEND_API_KEY, or CONTACT_FROM_EMAIL.',
+      'Contact submission blocked: missing KAVENRIDGE_STORE, RESEND_API_KEY, CONTACT_FROM_EMAIL, or CONTACT_NO_REPLY_EMAIL.',
       {
         hasKvStore: Boolean(kvStore),
         hasResendApiKey: Boolean(resendApiKey) && !isPlaceholderConfig(resendApiKey),
         hasFromEmail: Boolean(fromEmail) && !isPlaceholderConfig(fromEmail),
+        hasNoReplyEmail: Boolean(noReplyEmail) && !isPlaceholderConfig(noReplyEmail),
         validToEmail: EMAIL_REGEX.test(toEmail),
       }
     );
@@ -210,6 +218,7 @@ export async function handleContactSubmission(
     recipientEmail: toEmail,
     storageStatus: 'stored' as const,
     emailDeliveryStatus: 'pending' as 'pending' | 'sent' | 'failed',
+    confirmationEmailDeliveryStatus: 'pending' as 'pending' | 'sent' | 'failed',
   };
 
   // Step 1: Mandatory durable KV write BEFORE email send
@@ -227,7 +236,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // Step 2: Deliver transactional email to kavenridge.group@gmail.com via Resend API
+  // Step 2: Send the official internal notification, then the customer acknowledgement.
   const emailSubject = `[KAVENRIDGE Enquiry ${referenceId}] ${enquiryType}: ${subject}`;
   const plainTextBody = [
     'KAVENRIDGE GROUP OF INDUSTRIES — Corporate Correspondence',
@@ -283,115 +292,166 @@ export async function handleContactSubmission(
     </div>
   `.trim();
 
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timeoutId = controller ? setTimeout(() => controller.abort(), 10_000) : null;
+  const sendEmail = async (payload: Record<string, unknown>, idempotencyKey: string) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 10_000) : null;
+    try {
+      const response = await fetchImpl(RESEND_API_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify(payload),
+        signal: controller?.signal,
+      });
+      const responseText = await response.text();
+      let data: {id?: string; message?: string} | null = null;
+      try {
+        data = JSON.parse(responseText) as {id?: string; message?: string};
+      } catch {
+        data = null;
+      }
+      return {ok: response.ok, status: response.status, id: data?.id || '', error: (data?.message || `HTTP ${response.status}`).slice(0, 240)};
+    } catch (err) {
+      return {
+        ok: false,
+        status: 0,
+        id: '',
+        error: err instanceof Error ? err.message.slice(0, 240) : 'Network failure',
+      };
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    }
+  };
 
   try {
-    const resendResponse = await fetchImpl(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `kavenridge-contact-${referenceId}`,
-      },
-      body: JSON.stringify({
-        from: `${OFFICIAL_CORPORATE.companyName} <${fromEmail}>`,
-        to: [toEmail],
-        reply_to: fromEmail,
-        subject: emailSubject,
-        text: plainTextBody,
-        html: htmlBody,
-      }),
-      signal: controller?.signal,
-    });
+    // Internal notification: official contact identity; replying targets the customer.
+    const internalResult = await sendEmail({
+      from: `${OFFICIAL_CORPORATE.companyName} <${fromEmail}>`,
+      to: [toEmail],
+      reply_to: email,
+      subject: emailSubject,
+      text: plainTextBody,
+      html: htmlBody,
+    }, `kavenridge-enquiry-internal-${referenceId}`);
 
-    const responseText = await resendResponse.text();
-    let resendData: {id?: string; message?: string} | null = null;
-    try {
-      resendData = JSON.parse(responseText) as {id?: string; message?: string};
-    } catch {
-      resendData = null;
-    }
-
-    if (!resendResponse.ok) {
-      const errorDetail = (resendData?.message || `HTTP ${resendResponse.status}`).slice(0, 240);
-      console.error(`Resend API error for ${referenceId}:`, resendResponse.status, errorDetail);
-      try {
-        await kvStore.put(
-          kvKey,
-          JSON.stringify({
-            ...baseRecord,
-            emailDeliveryStatus: 'failed',
-            emailErrorStatus: resendResponse.status,
-            emailErrorDetail: errorDetail,
-          })
-        );
-      } catch {
-        // Best effort audit status update
-      }
-      return jsonResponse(
-        {
-          error: `Your enquiry was logged (${referenceId}), but automated email delivery to ${toEmail} could not be confirmed. Please contact us directly at contact@kavenridge.site.`,
-          referenceId,
-          stored: true,
-          emailDelivered: false,
-        },
-        502
-      );
-    }
-
-    const resendEmailId = typeof resendData?.id === 'string' ? resendData.id : '';
-    const deliveredAt = new Date().toISOString();
-    try {
-      await kvStore.put(
-        kvKey,
-        JSON.stringify({
-          ...baseRecord,
-          emailDeliveryStatus: 'sent',
-          resendEmailId,
-          deliveredAt,
-        })
-      );
-    } catch (updateErr) {
-      console.error(`Post-delivery KV status update warning for ${referenceId}:`, updateErr);
-    }
-
-    return jsonResponse(
-      {
-        referenceId,
-        submittedAt,
-        stored: true,
-        emailDelivered: true,
-      },
-      201
-    );
-  } catch (err) {
-    console.error(`Resend network/timeout failure for ${referenceId}:`, err);
-    try {
-      await kvStore.put(
-        kvKey,
-        JSON.stringify({
-          ...baseRecord,
-          emailDeliveryStatus: 'failed',
-          emailErrorDetail: err instanceof Error ? err.message.slice(0, 240) : 'Network failure',
-        })
-      );
-    } catch {
-      // Best effort audit status update
-    }
-    return jsonResponse(
-      {
-        error: `Your enquiry was logged (${referenceId}), but automated email delivery timed out or failed. Please contact us directly at contact@kavenridge.site.`,
+    if (!internalResult.ok) {
+      console.error(`Resend internal notification failed for ${referenceId}:`, internalResult.status, internalResult.error);
+      await kvStore.put(kvKey, JSON.stringify({
+        ...baseRecord,
+        emailDeliveryStatus: 'failed',
+        confirmationEmailDeliveryStatus: 'not_sent',
+        emailErrorStatus: internalResult.status,
+        emailErrorDetail: internalResult.error,
+      })).catch(() => undefined);
+      return jsonResponse({
+        error: `Your enquiry could not be fully processed by our correspondence service. Please contact contact@kavenridge.site and quote ${referenceId}.`,
         referenceId,
         stored: true,
         emailDelivered: false,
-      },
-      502
-    );
-  } finally {
-    if (timeoutId !== null) {
-      clearTimeout(timeoutId);
+        confirmationEmailDelivered: false,
+      }, 502);
     }
+
+    const confirmationText = [
+      'KAVENRIDGE GROUP OF INDUSTRIES',
+      'Engineering Strength. Global Progress.',
+      '',
+      `Dear ${fullName},`,
+      'Thank you for contacting KAVENRIDGE GROUP OF INDUSTRIES. We have received your enquiry and recorded it in our correspondence system.',
+      `Reference ID: ${referenceId}`,
+      `Enquiry type: ${enquiryType}`,
+      `Subject: ${subject}`,
+      `Received (UTC): ${submittedAt}`,
+      '',
+      'Our team will review your message. To reply or provide additional information, contact contact@kavenridge.site and quote your reference ID.',
+      '',
+      'This is an automated acknowledgement. Please do not reply to this no-reply address.',
+      '',
+      'KAVENRIDGE GROUP OF INDUSTRIES',
+      'https://kavenridge.site',
+      'contact@kavenridge.site',
+    ].join('\\n');
+
+    const confirmationHtml = `
+      <div style="margin:0;padding:28px 12px;background:#F1F4F7;font-family:Arial,Helvetica,sans-serif;color:#172536;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid #D9E0E7;border-collapse:collapse;">
+          <tr><td style="padding:28px 32px;background:#071321;color:#FFFFFF;">
+            <div style="font-size:12px;letter-spacing:2px;font-weight:700;">KAVENRIDGE GROUP OF INDUSTRIES</div>
+            <div style="font-size:11px;letter-spacing:1.4px;color:#AAB6C4;margin-top:6px;">ENGINEERING STRENGTH. GLOBAL PROGRESS.</div>
+          </td></tr>
+          <tr><td style="padding:30px 32px;">
+            <p style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#647386;font-weight:700;">Enquiry acknowledgement</p>
+            <h1 style="font-size:24px;line-height:1.3;color:#071321;">We have received your enquiry</h1>
+            <p style="font-size:14px;line-height:1.7;color:#536274;">Dear ${escapeHtml(fullName)}, thank you for contacting KAVENRIDGE GROUP OF INDUSTRIES. Your message has been received and recorded.</p>
+            <div style="padding:14px 16px;background:#EEF2F6;border:1px solid #D9E0E7;margin:20px 0;">
+              <div style="font-size:10px;letter-spacing:1.2px;color:#647386;font-weight:700;">YOUR REFERENCE</div>
+              <div style="font-size:20px;font-weight:700;color:#071321;margin-top:5px;">${escapeHtml(referenceId)}</div>
+            </div>
+            <p style="font-size:13px;line-height:1.7;color:#536274;"><strong>Enquiry:</strong> ${escapeHtml(enquiryType)}<br><strong>Subject:</strong> ${escapeHtml(subject)}<br><strong>Received (UTC):</strong> ${escapeHtml(submittedAt)}</p>
+            <p style="font-size:14px;line-height:1.7;color:#536274;">Our team will review your message. To reply or send additional information, email <a href="mailto:contact@kavenridge.site" style="color:#173D63;">contact@kavenridge.site</a> and include your reference number.</p>
+          </td></tr>
+          <tr><td style="padding:20px 32px;background:#071321;color:#D0D7DF;font-size:12px;line-height:1.8;">
+            <strong>KAVENRIDGE GROUP OF INDUSTRIES</strong><br>
+            <a href="https://kavenridge.site" style="color:#FFFFFF;">kavenridge.site</a> · <a href="mailto:contact@kavenridge.site" style="color:#FFFFFF;">contact@kavenridge.site</a><br>
+            <span style="color:#AAB6C4;">Automated acknowledgement sent from a no-reply address. Replies are directed to our official contact desk.</span>
+          </td></tr>
+        </table>
+      </div>
+    `.trim();
+
+    const customerResult = await sendEmail({
+      from: `${OFFICIAL_CORPORATE.companyName} <${noReplyEmail}>`,
+      to: [email],
+      reply_to: fromEmail,
+      subject: `We received your enquiry — ${referenceId}`,
+      text: confirmationText,
+      html: confirmationHtml,
+    }, `kavenridge-enquiry-confirmation-${referenceId}`);
+
+    const deliveredAt = new Date().toISOString();
+    await kvStore.put(kvKey, JSON.stringify({
+      ...baseRecord,
+      emailDeliveryStatus: 'sent',
+      confirmationEmailDeliveryStatus: customerResult.ok ? 'sent' : 'failed',
+      internalResendEmailId: internalResult.id,
+      confirmationResendEmailId: customerResult.id || null,
+      deliveredAt,
+      ...(customerResult.ok ? {} : {
+        confirmationEmailErrorStatus: customerResult.status,
+        confirmationEmailErrorDetail: customerResult.error,
+      }),
+    })).catch((updateErr) => {
+      console.error(`Post-delivery KV status update warning for ${referenceId}:`, updateErr);
+    });
+
+    if (!customerResult.ok) {
+      console.error(`Customer acknowledgement failed for ${referenceId}:`, customerResult.status, customerResult.error);
+    }
+
+    return jsonResponse({
+      referenceId,
+      submittedAt,
+      stored: true,
+      emailDelivered: true,
+      confirmationEmailDelivered: customerResult.ok,
+    }, 201);
+  } catch (err) {
+    console.error(`Resend network/timeout failure for ${referenceId}:`, err);
+    await kvStore.put(kvKey, JSON.stringify({
+      ...baseRecord,
+      emailDeliveryStatus: 'failed',
+      emailErrorDetail: err instanceof Error ? err.message.slice(0, 240) : 'Network failure',
+    })).catch(() => undefined);
+    return jsonResponse({
+      error: `Your enquiry was saved as ${referenceId}, but the email service could not complete delivery. Please contact contact@kavenridge.site and quote this reference.`,
+      referenceId,
+      stored: true,
+      emailDelivered: false,
+      confirmationEmailDelivered: false,
+    }, 502);
   }
 }
 

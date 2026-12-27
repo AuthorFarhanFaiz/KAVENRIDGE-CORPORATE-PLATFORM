@@ -19,7 +19,6 @@ object KavenridgeCorporateData {
 
     const val CONTACT_EMAIL = BuildConfig.CONTACT_EMAIL
     const val WEBSITE_URL = BuildConfig.WEBSITE_URL
-    const val CORPORATE_FILM_MP4_URL = BuildConfig.CORPORATE_FILM_MP4_URL
 
     const val X_HANDLE = "@KavenridgeGroup"
     const val X_PROFILE_URL = "https://x.com/KavenridgeGroup"

@@ -45,7 +45,8 @@ function createBaseEnv(kv?: KvStore): Env {
     KAVENRIDGE_STORE: kv,
     RESEND_API_KEY: 're_test_mock_key_value',
     CONTACT_FROM_EMAIL: 'contact@kavenridge.site',
-    CONTACT_TO_EMAIL: 'contact@kavenridge.site',
+    CONTACT_NO_REPLY_EMAIL: 'no-reply@kavenridge.site',
+    CONTACT_TO_EMAIL: 'kavenridge.group@gmail.com',
   };
 }
 
@@ -91,12 +92,15 @@ test('Android app payload succeeds with mandatory KV write and Resend email deli
   assert.equal(json.stored, true);
   assert.equal(json.emailDelivered, true);
 
-  assert.equal(capturedCalls.length, 1);
+  assert.equal(capturedCalls.length, 2);
   assert.equal(capturedCalls[0].url, 'https://api.resend.com/emails');
   assert.equal(capturedCalls[0].headers.Authorization, 'Bearer re_test_mock_key_value');
-  assert.deepEqual(capturedCalls[0].body.to, ['contact@kavenridge.site']);
+  assert.deepEqual(capturedCalls[0].body.to, ['kavenridge.group@gmail.com']);
   assert.equal(capturedCalls[0].body.from, 'KAVENRIDGE GROUP OF INDUSTRIES <contact@kavenridge.site>');
-  assert.equal(capturedCalls[0].body.reply_to, 'contact@kavenridge.site');
+  assert.equal(capturedCalls[0].body.reply_to, 'mchen@gridworks.example.com');
+  assert.deepEqual(capturedCalls[1].body.to, ['mchen@gridworks.example.com']);
+  assert.equal(capturedCalls[1].body.from, 'KAVENRIDGE GROUP OF INDUSTRIES <no-reply@kavenridge.site>');
+  assert.equal(capturedCalls[1].body.reply_to, 'contact@kavenridge.site');
   assert.ok(String(capturedCalls[0].body.html).includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.ok(!String(capturedCalls[0].body.html).includes('<script>alert(1)</script>'));
 
@@ -104,8 +108,50 @@ test('Android app payload succeeds with mandatory KV write and Resend email deli
   assert.ok(storedRaw);
   const stored = JSON.parse(storedRaw) as Record<string, unknown>;
   assert.equal(stored.emailDeliveryStatus, 'sent');
-  assert.equal(stored.resendEmailId, 'email_resend_001');
+  assert.equal(stored.internalResendEmailId, 'email_resend_001');
+  assert.equal(stored.confirmationResendEmailId, 'email_resend_001');
+  assert.equal(stored.confirmationEmailDeliveryStatus, 'sent');
   assert.equal(stored.enquiryType, 'Supplier / OEM Enquiry');
+});
+
+test('Customer acknowledgement failure does not misreport a delivered internal enquiry', async () => {
+  const {kv, entries} = createMemoryKv();
+  let callCount = 0;
+  const mockFetch: typeof fetch = async () => {
+    callCount += 1;
+    return callCount === 1
+      ? new Response(JSON.stringify({id: 'internal_notice_001'}), {status: 200})
+      : new Response(JSON.stringify({message: 'Recipient temporarily unavailable'}), {status: 503});
+  };
+
+  const req = makeContactRequest({
+    fullName: 'Grace Chen',
+    company: 'Grid Systems Ltd',
+    email: 'grace@gridsystems.example',
+    country: 'Singapore',
+    enquiryType: 'General Business Enquiry',
+    subject: 'Corporate information request',
+    message: 'Please share more information about your corporate engineering capabilities.',
+    formStartedAt: Date.now() - 5000,
+  });
+
+  const res = await handleContactSubmission(req, createBaseEnv(kv), mockFetch);
+  assert.equal(res.status, 201);
+  const data = (await res.json()) as {
+    referenceId: string;
+    emailDelivered: boolean;
+    confirmationEmailDelivered: boolean;
+  };
+  assert.equal(data.emailDelivered, true);
+  assert.equal(data.confirmationEmailDelivered, false);
+  const saved = JSON.parse(entries.get(`enquiry:${data.referenceId}`) || '{}') as {
+    emailDeliveryStatus: string;
+    confirmationEmailDeliveryStatus: string;
+    internalResendEmailId: string;
+  };
+  assert.equal(saved.emailDeliveryStatus, 'sent');
+  assert.equal(saved.confirmationEmailDeliveryStatus, 'failed');
+  assert.equal(saved.internalResendEmailId, 'internal_notice_001');
 });
 
 test('Website payload with empty honeypot preserves all 7 enquiry types', async () => {

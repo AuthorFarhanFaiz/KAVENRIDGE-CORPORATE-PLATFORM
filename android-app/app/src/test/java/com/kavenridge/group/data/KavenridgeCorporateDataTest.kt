@@ -14,7 +14,7 @@ class KavenridgeCorporateDataTest {
         assertEquals("KAVENRIDGE GROUP OF INDUSTRIES", KavenridgeCorporateData.COMPANY_NAME)
         assertEquals("Engineering Strength. Global Progress.", KavenridgeCorporateData.TAGLINE)
         assertEquals("Farhan Faiz", KavenridgeCorporateData.FOUNDER_NAME)
-        assertEquals("kavenridge.group@gmail.com", KavenridgeCorporateData.CONTACT_EMAIL)
+        assertEquals("contact@kavenridge.site", KavenridgeCorporateData.CONTACT_EMAIL)
         assertEquals("https://x.com/KavenridgeGroup", KavenridgeCorporateData.X_PROFILE_URL)
         assertEquals("https://youtube.com/@kavenridge_group", KavenridgeCorporateData.YOUTUBE_CHANNEL_URL)
         assertEquals(
@@ -26,10 +26,10 @@ class KavenridgeCorporateDataTest {
             KavenridgeCorporateData.X_VIDEO_POST_URL
         )
         assertEquals(
-            "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev",
+            "https://kavenridge.site",
             KavenridgeCorporateData.WEBSITE_URL
         )
-        assertFalse(KavenridgeCorporateData.WEBSITE_URL.contains("kavenridge.site"))
+        assertTrue(KavenridgeCorporateData.WEBSITE_URL.contains("kavenridge.site"))
     }
 
     @Test
