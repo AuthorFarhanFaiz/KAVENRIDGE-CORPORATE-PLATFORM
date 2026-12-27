@@ -44,6 +44,6 @@ class MobileWorkspaceRepository(context: Context) {
     }
 
     companion object {
-        fun isValidEnquiryReference(value: String): Boolean = value.matches(Regex("KR-[A-Z0-9-]{4,36}"))
+        fun isValidEnquiryReference(value: String): Boolean = value.trim().uppercase().matches(Regex("KR-[A-Z0-9-]{4,36}"))
     }
 }
