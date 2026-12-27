@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
@@ -94,7 +93,7 @@ enum class KavenridgeRoute(
     ABOUT("about", "About Us", Icons.Outlined.Info),
     LEADERSHIP("leadership", "Leadership", CorporateIcons.Groups),
     CONTACT("contact", "Contact", Icons.Outlined.Email),
-    WORKSPACE("workspace", "My Workspace", Icons.Outlined.BookmarkBorder),
+    WORKSPACE("workspace", "My Workspace", Icons.Outlined.Home),
     PRIVACY_POLICY("privacy_policy", "Privacy Policy", CorporateIcons.PrivacyShield),
     TERMS_OF_USE("terms_of_use", "Terms of Use", CorporateIcons.LegalDocument),
     SETTINGS("settings", "Settings", Icons.Outlined.Settings)
