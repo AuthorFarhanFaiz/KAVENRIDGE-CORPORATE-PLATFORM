@@ -9,8 +9,8 @@
 
 - Updated the official in-app business contact address to `contact@kavenridge.site`.
 - Added a root-level Android QA workflow so the Android project is actually tested by GitHub Actions.
-- Production release signing remains gated on the private keystore and credentials; debug APKs are QA artifacts only and must not be published as release installers.
-- The corporate film screen is being aligned to embedded playback and no direct video download action.
+- Production release signing is gated on the private keystore and credentials. CI verifies signed APK and Android App Bundle (AAB) outputs when signing secrets are configured; debug APKs remain QA artifacts only.
+- The corporate film plays inside the app with no external video redirect or direct video-download action.
 
 ---
 
