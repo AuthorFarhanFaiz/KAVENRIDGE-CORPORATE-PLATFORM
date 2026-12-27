@@ -114,6 +114,46 @@ test('Android app payload succeeds with mandatory KV write and Resend email deli
   assert.equal(stored.enquiryType, 'Supplier / OEM Enquiry');
 });
 
+test('Customer acknowledgement failure does not misreport a delivered internal enquiry', async () => {
+  const {kv, entries} = createMemoryKv();
+  let callCount = 0;
+  const mockFetch: typeof fetch = async () => {
+    callCount += 1;
+    return callCount === 1
+      ? new Response(JSON.stringify({id: 'internal_notice_001'}), {status: 200})
+      : new Response(JSON.stringify({message: 'Recipient temporarily unavailable'}), {status: 503});
+  };
+
+  const req = makeContactRequest({
+    fullName: 'Grace Chen',
+    company: 'Grid Systems Ltd',
+    email: 'grace@gridsystems.example',
+    country: 'Singapore',
+    enquiryType: 'General Business Enquiry',
+    subject: 'Corporate information request',
+    message: 'Please share more information about your corporate engineering capabilities.',
+    formStartedAt: Date.now() - 5000,
+  });
+
+  const res = await handleContactSubmission(req, createBaseEnv(kv), mockFetch);
+  assert.equal(res.status, 201);
+  const data = (await res.json()) as {
+    referenceId: string;
+    emailDelivered: boolean;
+    confirmationEmailDelivered: boolean;
+  };
+  assert.equal(data.emailDelivered, true);
+  assert.equal(data.confirmationEmailDelivered, false);
+  const saved = JSON.parse(entries.get(`enquiry:${data.referenceId}`) || '{}') as {
+    emailDeliveryStatus: string;
+    confirmationEmailDeliveryStatus: string;
+    internalResendEmailId: string;
+  };
+  assert.equal(saved.emailDeliveryStatus, 'sent');
+  assert.equal(saved.confirmationEmailDeliveryStatus, 'failed');
+  assert.equal(saved.internalResendEmailId, 'internal_notice_001');
+});
+
 test('Website payload with empty honeypot preserves all 7 enquiry types', async () => {
   const {kv} = createMemoryKv();
   let lastEnquiryType = '';
