@@ -24,7 +24,8 @@ data class ContactSubmissionPayload(
 
 data class ContactSubmissionReceipt(
     val referenceId: String,
-    val submittedAt: String
+    val submittedAt: String,
+    val confirmationEmailDelivered: Boolean = false
 )
 
 class ContactTimeoutException(message: String) : IllegalStateException(message)
@@ -77,6 +78,7 @@ class HttpsCorporateContactService : CorporateContactGateway {
                 val parsed = runCatching { JSONObject(responseText) }.getOrNull()
                 val referenceId = parsed?.optString("referenceId", "")?.trim().orEmpty()
                 val submittedAt = parsed?.optString("submittedAt", "")?.trim().orEmpty()
+                val confirmationEmailDelivered = parsed?.optBoolean("confirmationEmailDelivered", false) ?: false
                 if (referenceId.isEmpty()) {
                     Result.failure(
                         IllegalStateException("Server did not return a verified confirmation reference.")
@@ -85,7 +87,8 @@ class HttpsCorporateContactService : CorporateContactGateway {
                     Result.success(
                         ContactSubmissionReceipt(
                             referenceId = referenceId,
-                            submittedAt = submittedAt
+                            submittedAt = submittedAt,
+                            confirmationEmailDelivered = confirmationEmailDelivered
                         )
                     )
                 }
