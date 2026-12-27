@@ -13,8 +13,8 @@
 - **Tagline:** `Engineering Strength. Global Progress.`
 - **Founder & CEO:** `Farhan Faiz`
 - **Official Business Email:** `contact@kavenridge.site`
-- **Official Website (Worker Platform):** `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev`
-  *(Configurable via `KAVENRIDGE_WEBSITE_URL` in `app/build.gradle.kts` — defaulted away from `kavenridge.site` while custom domain DNS is inactive.)*
+- **Official Website:** `https://kavenridge.site`
+- **Contact API:** `https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/api/contact`
 - **Official YouTube Channel:** `https://youtube.com/@kavenridge_group`
 - **Official Corporate Film Short:** `https://youtube.com/shorts/2jBQbgywVec?si=oqTe00wtlXejLewL`
 - **Official X Profile:** `https://x.com/KavenridgeGroup`
