@@ -45,7 +45,7 @@ function createBaseEnv(kv?: KvStore): Env {
     KAVENRIDGE_STORE: kv,
     RESEND_API_KEY: 're_test_mock_key_value',
     CONTACT_FROM_EMAIL: 'contact@kavenridge.site',
-    CONTACT_TO_EMAIL: 'kavenridge.group@gmail.com',
+    CONTACT_TO_EMAIL: 'contact@kavenridge.site',
   };
 }
 
@@ -94,7 +94,7 @@ test('Android app payload succeeds with mandatory KV write and Resend email deli
   assert.equal(capturedCalls.length, 1);
   assert.equal(capturedCalls[0].url, 'https://api.resend.com/emails');
   assert.equal(capturedCalls[0].headers.Authorization, 'Bearer re_test_mock_key_value');
-  assert.deepEqual(capturedCalls[0].body.to, ['kavenridge.group@gmail.com']);
+  assert.deepEqual(capturedCalls[0].body.to, ['contact@kavenridge.site']);
   assert.equal(capturedCalls[0].body.from, 'KAVENRIDGE GROUP OF INDUSTRIES <contact@kavenridge.site>');
   assert.equal(capturedCalls[0].body.reply_to, 'contact@kavenridge.site');
   assert.ok(String(capturedCalls[0].body.html).includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
