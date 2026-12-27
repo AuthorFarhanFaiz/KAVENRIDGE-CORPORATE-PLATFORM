@@ -22,7 +22,7 @@ export interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-export const DEFAULT_CONTACT_TO_EMAIL = 'kavenridge.group@gmail.com';
+export const DEFAULT_CONTACT_TO_EMAIL = 'contact@kavenridge.site';
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
