@@ -1,13 +1,20 @@
-# KAVENRIDGE GROUP OF INDUSTRIES — Release Notes (v2.1.0)
+# KAVENRIDGE GROUP OF INDUSTRIES — Release Notes (v2.2.0)
 
-**Version Name:** `2.1.0`  
-**Version Code:** `3`  
+**Version Name:** `2.2.0`  
+**Version Code:** `4`  
 **Package ID:** `com.kavenridge.group`  
 **Min SDK:** `26` (Android 8.0) · **Target / Compile SDK:** `35` (Android 15)
 
+## v2.2.0 — Corporate Correspondence & Distribution Readiness
+
+- Updated the official in-app business contact address to `contact@kavenridge.site`.
+- Added a root-level Android QA workflow so the Android project is actually tested by GitHub Actions.
+- Production release signing remains gated on the private keystore and credentials; debug APKs are QA artifacts only and must not be published as release installers.
+- The corporate film screen is being aligned to embedded playback and no direct video download action.
+
 ---
 
-## What Is Included in v2.1.0
+## What Is Included in v2.2.0
 
 1. **Dedicated Business Partnerships & OEM Collaboration Module (`PartnershipsOemScreen.kt`)**
    - Added 6 structured strategic collaboration tracks covering EPC partners, industrial technology providers, renewable energy developers, capital partners, OEM hardware suppliers, and technical consultancies.
