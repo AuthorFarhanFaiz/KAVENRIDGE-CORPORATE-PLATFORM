@@ -37,15 +37,9 @@ android {
             ?.takeIf { it.startsWith("https://") }
             ?: "https://kavenridge.site"
 
-        val filmMp4Url = System.getenv("KAVENRIDGE_FILM_MP4_URL")
-            ?.trim()
-            ?.takeIf { it.startsWith("https://") }
-            ?: ""
-
         buildConfigField("String", "API_BASE_URL", "\"$apiOrigin\"")
         buildConfigField("String", "WEBSITE_URL", "\"$websiteOrigin\"")
         buildConfigField("String", "CONTACT_EMAIL", "\"contact@kavenridge.site\"")
-        buildConfigField("String", "CORPORATE_FILM_MP4_URL", "\"$filmMp4Url\"")
     }
 
     signingConfigs {
