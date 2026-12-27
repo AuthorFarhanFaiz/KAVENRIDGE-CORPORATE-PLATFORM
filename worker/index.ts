@@ -5,7 +5,7 @@
  * and static SPA assets.
  */
 
-import {BUSINESS_DIVISIONS, ENQUIRY_TYPES} from '../src/data/kavenridgeData';
+import {BUSINESS_DIVISIONS, ENQUIRY_TYPES, OFFICIAL_CORPORATE} from '../src/data/kavenridgeData';
 
 export interface KvStore {
   get: (key: string) => Promise<string | null>;
@@ -22,7 +22,7 @@ export interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-export const DEFAULT_CONTACT_TO_EMAIL = 'kavenridge.group@gmail.com';
+export const DEFAULT_CONTACT_TO_EMAIL = 'contact@kavenridge.site';
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -295,9 +295,9 @@ export async function handleContactSubmission(
         'Idempotency-Key': `kavenridge-contact-${referenceId}`,
       },
       body: JSON.stringify({
-        from: fromEmail,
+        from: `${OFFICIAL_CORPORATE.companyName} <${fromEmail}>`,
         to: [toEmail],
-        reply_to: email,
+        reply_to: fromEmail,
         subject: emailSubject,
         text: plainTextBody,
         html: htmlBody,

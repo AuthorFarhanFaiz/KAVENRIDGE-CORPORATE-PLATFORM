@@ -9,7 +9,6 @@ import {
   VISION_VISUAL,
 } from '../data/kavenridgeData';
 import {BrandMark} from '../components/BrandMark';
-import {YouTubeLogoIcon} from '../components/PlatformIcons';
 import {ResilientImage} from '../components/ResilientImage';
 import {SeoHead} from '../components/SeoHead';
 
@@ -156,27 +155,12 @@ export const HomePage: React.FC = () => {
 
               <div className="pt-2">
                 <a
-                  href={OFFICIAL_CORPORATE.youtubeWatchUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-6 px-4 py-3 text-sm font-semibold bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
-                    <YouTubeLogoIcon className="w-4 h-4 shrink-0" />
-                    <span>Watch Corporate Film</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="pt-1">
-                <a
                   href="/corporate-film"
                   onClick={(e) => handleNav(e, '/corporate-film')}
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#C4CBD3] border-b border-[#C4CBD3]/35 pb-1 hover:text-white hover:border-white kr-transition"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <span>Explore Official Media Page</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>View Corporate Film &amp; Official Poster</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -185,7 +169,7 @@ export const HomePage: React.FC = () => {
               <div className="bg-[#0B1B2B] border border-[#C4CBD3]/20 p-2 sm:p-3">
                 <div className="aspect-video w-full bg-black overflow-hidden">
                   <iframe
-                    src={`https://www.youtube.com/embed/${OFFICIAL_CORPORATE.youtubeVideoId}?rel=0`}
+                    src={`https://www.youtube-nocookie.com/embed/${OFFICIAL_CORPORATE.youtubeVideoId}?rel=0&modestbranding=1&playsinline=1`}
                     title="KAVENRIDGE GROUP OF INDUSTRIES — Our Official Corporate Film"
                     className="w-full h-full border-0"
                     loading="lazy"

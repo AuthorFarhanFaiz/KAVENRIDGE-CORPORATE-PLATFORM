@@ -9,7 +9,7 @@ not_found_handling = "single-page-application"
 
 # Non-secret production contact email configuration.
 [vars]
-CONTACT_TO_EMAIL = "kavenridge.group@gmail.com"
+CONTACT_TO_EMAIL = "contact@kavenridge.site"
 CONTACT_FROM_EMAIL = "contact@kavenridge.site"
 
 # Production KV namespace.

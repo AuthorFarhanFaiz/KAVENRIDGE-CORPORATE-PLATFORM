@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {AlertCircle, CheckCircle2, Globe, Mail, Send} from 'lucide-react';
 import {ENQUIRY_TYPES, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
-import {XLogoIcon, YouTubeLogoIcon} from '../components/PlatformIcons';
 import {SeoHead} from '../components/SeoHead';
 
 interface ContactFormState {
@@ -243,31 +242,6 @@ export const ContactPage: React.FC = () => {
                   </a>
                 </div>
 
-                <div className="pt-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 space-y-2">
-                  <p className="text-xs text-[#525F6E] dark:text-[#8995A3]">
-                    Official Corporate Channels
-                  </p>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3]">
-                    <a
-                      href={OFFICIAL_CORPORATE.xUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:underline"
-                    >
-                      <XLogoIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>X — {OFFICIAL_CORPORATE.xHandle}</span>
-                    </a>
-                    <a
-                      href={OFFICIAL_CORPORATE.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:underline"
-                    >
-                      <YouTubeLogoIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>YouTube — {OFFICIAL_CORPORATE.youtubeHandle}</span>
-                    </a>
-                  </div>
-                </div>
               </div>
 
               <div className="space-y-4 border-t border-[#DCE2E8] dark:border-[#C4CBD3]/15 pt-8">
