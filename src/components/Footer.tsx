@@ -64,6 +64,15 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/downloads/kavenridge-android.apk"
+                  download="kavenridge-android.apk"
+                  className="inline-flex items-center gap-2 font-semibold text-[#0B1B2B] dark:text-white hover:underline"
+                >
+                  Download Official App
+                </a>
+              </li>
             </ul>
           </div>
 
