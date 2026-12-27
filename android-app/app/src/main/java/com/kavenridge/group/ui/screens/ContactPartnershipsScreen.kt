@@ -358,7 +358,11 @@ fun ContactPartnershipsScreen(
                                             )
                                         }
                                         Text(
-                                            text = "The API endpoint acknowledged this enquiry over HTTPS (${status.referenceId}). Note: Permanent server storage depends on the external KAVENRIDGE_STORE KV binding being enabled on the Cloudflare Worker; for guaranteed inbox delivery, you may also send a copy directly via your email app.",
+                                            text = if (status.confirmationEmailDelivered) {
+                                                "Your enquiry has been securely recorded and delivered to our official corporate desk. An acknowledgement was sent to ${formState.email}. For follow-up, email contact@kavenridge.site and quote ${status.referenceId}."
+                                            } else {
+                                                "Your enquiry has been securely recorded and delivered to our official corporate desk, but the automatic acknowledgement email could not be sent. For follow-up, email contact@kavenridge.site and quote ${status.referenceId}."
+                                            },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = colors.onBackground
                                         )
