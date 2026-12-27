@@ -47,7 +47,7 @@ export const OFFICIAL_CORPORATE = {
   tagline: 'Engineering Strength. Global Progress.',
   founderName: 'Farhan Faiz',
   founderDesignation: 'Founder & Chief Executive Officer',
-  email: 'kavenridge.group@gmail.com',
+  email: 'contact@kavenridge.site',
   websiteUrl: 'https://kavenridge.site',
   xHandle: '@KavenridgeGroup',
   xUrl: 'https://x.com/KavenridgeGroup',
