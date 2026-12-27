@@ -7,9 +7,10 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Non-secret production destination email.
+# Non-secret production contact email configuration.
 [vars]
 CONTACT_TO_EMAIL = "kavenridge.group@gmail.com"
+CONTACT_FROM_EMAIL = "contact@kavenridge.site"
 
 # Production KV namespace.
 [[kv_namespaces]]
@@ -24,6 +25,5 @@ CONTACT_TO_EMAIL = "preview@example.invalid"
 binding = "KAVENRIDGE_STORE"
 id = "6627c91ff2204a0f83805b5218288da3"
 
-# Required Worker Secrets are configured in Cloudflare, never committed here:
+# Required Worker Secret is configured in Cloudflare, never committed here:
 # - RESEND_API_KEY
-# - CONTACT_FROM_EMAIL
