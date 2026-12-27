@@ -11,6 +11,7 @@ not_found_handling = "single-page-application"
 [vars]
 CONTACT_TO_EMAIL = "contact@kavenridge.site"
 CONTACT_FROM_EMAIL = "contact@kavenridge.site"
+CONTACT_NO_REPLY_EMAIL = "no-reply@kavenridge.site"
 
 # Production KV namespace.
 [[kv_namespaces]]
