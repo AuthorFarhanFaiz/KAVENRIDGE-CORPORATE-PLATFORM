@@ -4,11 +4,9 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Download,
-  Globe,
-  Mail,
 } from 'lucide-react';
 import {BrandMark} from '../components/BrandMark';
-import {XLogoIcon, YouTubeLogoIcon} from '../components/PlatformIcons';
+import {YouTubeLogoIcon} from '../components/PlatformIcons';
 import {SeoHead} from '../components/SeoHead';
 import {OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 
@@ -139,7 +137,7 @@ export const CorporateFilmPage: React.FC = () => {
     <>
       <SeoHead
         title={`Our Official Corporate Film — ${OFFICIAL_CORPORATE.companyName}`}
-        description={`Official corporate presentation and verified YouTube and X channels for ${OFFICIAL_CORPORATE.companyName}. ${OFFICIAL_CORPORATE.tagline}`}
+        description={`Official corporate presentation and verified YouTube video for ${OFFICIAL_CORPORATE.companyName}. ${OFFICIAL_CORPORATE.tagline}`}
         path="/corporate-film"
         structuredData={{
           '@context': 'https://schema.org',
@@ -147,7 +145,7 @@ export const CorporateFilmPage: React.FC = () => {
           name: `${OFFICIAL_CORPORATE.companyName} — Official Corporate Film`,
           description: `${OFFICIAL_CORPORATE.tagline} International corporate introduction film.`,
           embedUrl: `https://www.youtube.com/embed/${OFFICIAL_CORPORATE.youtubeVideoId}`,
-          url: OFFICIAL_CORPORATE.youtubeShortUrl,
+          url: OFFICIAL_CORPORATE.youtubeWatchUrl,
           publisher: {
             '@type': 'Organization',
             name: OFFICIAL_CORPORATE.companyName,
@@ -170,7 +168,7 @@ export const CorporateFilmPage: React.FC = () => {
             </h1>
             <p className="text-sm sm:text-base text-[#C4CBD3] leading-relaxed">
               {OFFICIAL_CORPORATE.companyName} — {OFFICIAL_CORPORATE.tagline}. Published
-              across our official YouTube and X channels to introduce our engineering, energy,
+              through our official YouTube video to introduce our engineering, energy,
               automation, and infrastructure vision.
             </p>
           </div>
@@ -263,7 +261,7 @@ export const CorporateFilmPage: React.FC = () => {
           {/* Primary Platform Action Strip */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
-              href={OFFICIAL_CORPORATE.youtubeShortUrl}
+              href={OFFICIAL_CORPORATE.youtubeWatchUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-6 py-3.5 text-sm font-semibold whitespace-nowrap bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition"
@@ -273,200 +271,13 @@ export const CorporateFilmPage: React.FC = () => {
               <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
 
-            <a
-              href={OFFICIAL_CORPORATE.xVideoPostUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-6 py-3.5 text-sm font-semibold whitespace-nowrap border border-[#C4CBD3]/40 text-white hover:bg-white/10 kr-transition"
-            >
-              <XLogoIcon className="w-4 h-4 shrink-0" />
-              <span>View Official X Post</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-
-            <a
-              href={OFFICIAL_CORPORATE.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-6 py-3.5 text-sm font-medium whitespace-nowrap border border-[#C4CBD3]/25 text-[#C4CBD3] hover:text-white hover:border-[#C4CBD3]/50 kr-transition"
-            >
-              <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Visit Official Website</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
           </div>
         </div>
       </section>
 
-      {/* Official Digital Channels Directory */}
-      <section className="py-16 lg:py-24 bg-white dark:bg-[#071321] border-b border-[#DCE2E8] dark:border-[#C4CBD3]/15">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-10">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#525F6E] dark:text-[#8995A3]">
-              Official Digital Presence
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#0B1B2B] dark:text-white">
-              Published Channels &amp; Direct Links
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <a
-              href={OFFICIAL_CORPORATE.youtubeShortUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <YouTubeLogoIcon className="w-5 h-5" />
-                    <span>YouTube</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Official YouTube Short
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  Watch the published corporate film release on YouTube Shorts.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                youtube.com/shorts/2jBQbgywVec
-              </p>
-            </a>
-
-            <a
-              href={OFFICIAL_CORPORATE.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <YouTubeLogoIcon className="w-5 h-5" />
-                    <span>YouTube</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Official YouTube Channel
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  Subscribe to {OFFICIAL_CORPORATE.youtubeHandle} for corporate films and updates.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                youtube.com/@kavenridge_group
-              </p>
-            </a>
-
-            <a
-              href={OFFICIAL_CORPORATE.xVideoPostUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <XLogoIcon className="w-4 h-4" />
-                    <span>X</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Official X Video Post
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  View our official corporate film announcement published on X.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                x.com/KavenridgeGroup/status/...
-              </p>
-            </a>
-
-            <a
-              href={OFFICIAL_CORPORATE.xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <XLogoIcon className="w-4 h-4" />
-                    <span>X</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Follow on X
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  Official corporate updates from {OFFICIAL_CORPORATE.xHandle}.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                x.com/KavenridgeGroup
-              </p>
-            </a>
-
-            <a
-              href={OFFICIAL_CORPORATE.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <Globe className="w-4 h-4" aria-hidden="true" />
-                    <span>Official Website</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Visit Official Website
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  Access KAVENRIDGE corporate information, divisions, and enquiries.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                https://kavenridge.site
-              </p>
-            </a>
-
-            <a
-              href={`mailto:${OFFICIAL_CORPORATE.email}`}
-              className="group p-6 bg-[#F4F6F8] dark:bg-[#0B1B2B] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 hover:border-[#0B1B2B]/50 dark:hover:border-[#C4CBD3]/45 kr-transition flex flex-col justify-between space-y-5"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[#0B1B2B] dark:text-white">
-                  <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                    <Mail className="w-4 h-4" aria-hidden="true" />
-                    <span>Business Email</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 kr-transition" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#0B1B2B] dark:text-white">
-                  Contact Business Team
-                </h3>
-                <p className="text-sm text-[#525F6E] dark:text-[#8995A3]">
-                  Direct corporate desk for partnerships, engineering, and investment dialogue.
-                </p>
-              </div>
-              <p className="font-mono-tech text-xs text-[#525F6E] dark:text-[#8995A3] truncate">
-                {OFFICIAL_CORPORATE.email}
-              </p>
-            </a>
-          </div>
-
-          {/* 1080p MP4 Master Archive Download Bar */}
+      {/* 1080p MP4 Master Archive Download Bar */}
+      <section className="py-12 lg:py-16 bg-white dark:bg-[#071321]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
           <div className="border border-[#DCE2E8] dark:border-[#C4CBD3]/15 bg-[#F4F6F8] dark:bg-[#0B1B2B] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <p className="font-mono-tech text-xs uppercase tracking-wider text-[#525F6E] dark:text-[#8995A3]">

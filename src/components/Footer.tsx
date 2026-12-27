@@ -1,5 +1,5 @@
 import React from 'react';
-import {Globe, Mail} from 'lucide-react';
+import {Mail} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {BUSINESS_DIVISIONS, OFFICIAL_CORPORATE} from '../data/kavenridgeData';
 import {BrandMark} from './BrandMark';
@@ -103,21 +103,6 @@ export const Footer: React.FC = () => {
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{OFFICIAL_CORPORATE.email}</span>
-                </a>
-              </div>
-
-              <div>
-                <p className="text-xs text-[#525F6E] dark:text-[#8995A3] mb-1">
-                  Official Digital Platform
-                </p>
-                <a
-                  href={OFFICIAL_CORPORATE.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-start gap-2 text-xs font-medium text-[#0B1B2B] dark:text-[#C4CBD3] hover:underline break-all"
-                >
-                  <Globe className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{OFFICIAL_CORPORATE.websiteUrl.replace('https://', '')}</span>
                 </a>
               </div>
 
