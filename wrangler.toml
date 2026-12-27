@@ -7,15 +7,23 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Non-secret destination email (defaults to kavenridge.group@gmail.com)
+# Non-secret production destination email.
 [vars]
 CONTACT_TO_EMAIL = "kavenridge.group@gmail.com"
 
-# Required Cloudflare KV namespace binding for mandatory durable enquiry storage.
+# Production KV namespace.
 [[kv_namespaces]]
 binding = "KAVENRIDGE_STORE"
 id = "63cac9c4ecd848a884002c5a20f0127b"
 
-# Required Cloudflare Worker Secrets (set via `npx wrangler secret put`, NEVER commit values here):
+# Isolated preview configuration. Never point preview at production KV.
+[previews.vars]
+CONTACT_TO_EMAIL = "preview@example.invalid"
+
+[[previews.kv_namespaces]]
+binding = "KAVENRIDGE_STORE"
+id = "03d40044-6ec5-421b-8740-27a9cb88bedd"
+
+# Required Worker Secrets are configured in Cloudflare, never committed here:
 # - RESEND_API_KEY
-# - CONTACT_FROM_EMAIL (e.g. "KAVENRIDGE Enquiries <onboarding@resend.dev>" or a verified domain sender)
+# - CONTACT_FROM_EMAIL
