@@ -53,7 +53,6 @@ export const OFFICIAL_CORPORATE = {
   xUrl: 'https://x.com/KavenridgeGroup',
   youtubeHandle: '@kavenridge_group',
   youtubeUrl: 'https://youtube.com/@kavenridge_group',
-  youtubeWatchUrl: 'https://www.youtube.com/watch?v=2jBQbgywVec',
   youtubeVideoId: '2jBQbgywVec',
 } as const;
 
