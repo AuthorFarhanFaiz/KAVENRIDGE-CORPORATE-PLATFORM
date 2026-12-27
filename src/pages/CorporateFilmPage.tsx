@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Download,
-  Mail,
 } from 'lucide-react';
 import {BrandMark} from '../components/BrandMark';
 import {YouTubeLogoIcon} from '../components/PlatformIcons';
@@ -274,9 +273,11 @@ export const CorporateFilmPage: React.FC = () => {
 
           </div>
         </div>
-      </section>>
+      </section>
 
       {/* 1080p MP4 Master Archive Download Bar */}
+      <section className="py-12 lg:py-16 bg-white dark:bg-[#071321]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
           <div className="border border-[#DCE2E8] dark:border-[#C4CBD3]/15 bg-[#F4F6F8] dark:bg-[#0B1B2B] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <p className="font-mono-tech text-xs uppercase tracking-wider text-[#525F6E] dark:text-[#8995A3]">
