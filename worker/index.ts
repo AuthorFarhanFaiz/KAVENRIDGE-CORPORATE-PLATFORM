@@ -247,7 +247,7 @@ export async function handleContactSubmission(
     message,
   ].join('\n');
 
-  const htmlBody = \`
+  const htmlBody = `
     <div style="margin:0;padding:28px 12px;background:#F1F4F7;font-family:Arial,Helvetica,sans-serif;color:#172536;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:680px;margin:0 auto;background:#FFFFFF;border:1px solid #D9E0E7;border-collapse:collapse;">
         <tr><td style="padding:30px 34px 24px;background:#071321;">
@@ -259,20 +259,20 @@ export async function handleContactSubmission(
           <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#647386;font-weight:700;">Corporate correspondence</div>
           <h1 style="font-size:25px;line-height:1.25;color:#071321;margin:10px 0 8px;">New Corporate Enquiry</h1>
           <p style="font-size:14px;line-height:1.7;color:#536274;margin:0;">A new enquiry has been submitted through the official KAVENRIDGE website. Review the details below and reply directly to the sender using this email's Reply function.</p>
-          <div style="display:inline-block;margin-top:18px;padding:9px 13px;background:#EEF2F6;border:1px solid #D9E0E7;color:#172536;font-size:12px;font-weight:700;letter-spacing:.5px;">REFERENCE&nbsp; \${escapeHtml(referenceId)}</div>
+          <div style="display:inline-block;margin-top:18px;padding:9px 13px;background:#EEF2F6;border:1px solid #D9E0E7;color:#172536;font-size:12px;font-weight:700;letter-spacing:.5px;">REFERENCE&nbsp; ${escapeHtml(referenceId)}</div>
         </td></tr>
         <tr><td style="padding:18px 34px 30px;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;font-size:13px;">
-            <tr><td style="width:34%;padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Submitted (UTC)</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(submittedAt)}</td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Enquiry type</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(enquiryType)}</td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Full name</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(fullName)}</td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Company</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(company)}</td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Business email</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;"><a href="mailto:\${escapeHtml(email)}" style="color:#173D63;">\${escapeHtml(email)}</a></td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Country / region</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(country)}</td></tr>
-            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Subject</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">\${escapeHtml(subject)}</td></tr>
+            <tr><td style="width:34%;padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Submitted (UTC)</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(submittedAt)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Enquiry type</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(enquiryType)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Full name</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(fullName)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Company</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(company)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Business email</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;"><a href="mailto:${escapeHtml(email)}" style="color:#173D63;">${escapeHtml(email)}</a></td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Country / region</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(country)}</td></tr>
+            <tr><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#647386;font-weight:700;">Subject</td><td style="padding:11px 10px;border-bottom:1px solid #E5E9EE;color:#172536;">${escapeHtml(subject)}</td></tr>
           </table>
           <h2 style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#647386;margin:26px 0 10px;">Message</h2>
-          <div style="padding:18px;background:#F5F7F9;border:1px solid #E1E6EB;color:#263648;font-size:14px;line-height:1.75;white-space:pre-wrap;">\${escapeHtml(message)}</div>
+          <div style="padding:18px;background:#F5F7F9;border:1px solid #E1E6EB;color:#263648;font-size:14px;line-height:1.75;white-space:pre-wrap;">${escapeHtml(message)}</div>
         </td></tr>
         <tr><td style="padding:22px 34px;background:#071321;color:#D0D7DF;">
           <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;">KAVENRIDGE GROUP OF INDUSTRIES</div>
@@ -281,7 +281,7 @@ export async function handleContactSubmission(
         </td></tr>
       </table>
     </div>
-  \`.trim();
+  `.trim();
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timeoutId = controller ? setTimeout(() => controller.abort(), 10_000) : null;
