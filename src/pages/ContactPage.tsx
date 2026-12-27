@@ -53,6 +53,7 @@ export const ContactPage: React.FC = () => {
   const [confirmation, setConfirmation] = useState<{
     referenceId: string;
     submittedAt: string;
+    confirmationEmailDelivered: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -128,6 +129,7 @@ export const ContactPage: React.FC = () => {
         error?: string;
         referenceId?: string;
         submittedAt?: string;
+        confirmationEmailDelivered?: boolean;
       } = {};
       if (rawText) {
         try {
@@ -146,6 +148,7 @@ export const ContactPage: React.FC = () => {
       setConfirmation({
         referenceId: data.referenceId || 'KR-RECEIVED',
         submittedAt: data.submittedAt || new Date().toISOString(),
+        confirmationEmailDelivered: data.confirmationEmailDelivered === true,
       });
       setForm({
         fullName: '',
@@ -270,6 +273,11 @@ export const ContactPage: React.FC = () => {
                   <p className="text-sm leading-relaxed text-[#1C2632] dark:text-[#C4CBD3]">
                     Thank you for contacting {OFFICIAL_CORPORATE.companyName}. Your enquiry has
                     been recorded securely for review.
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#1C2632] dark:text-[#C4CBD3]">
+                    {confirmation.confirmationEmailDelivered
+                      ? `An acknowledgement has also been sent to ${form.email || 'your submitted email address'}.`
+                      : 'Your enquiry is recorded. If the acknowledgement email does not arrive, contact our official desk and quote the reference number below.'}
                   </p>
                   <div className="p-4 bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 text-xs space-y-1">
                     <p className="text-[#525F6E] dark:text-[#8995A3]">
