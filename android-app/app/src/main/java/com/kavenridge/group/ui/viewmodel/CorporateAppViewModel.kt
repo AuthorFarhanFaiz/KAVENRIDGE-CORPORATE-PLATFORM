@@ -50,6 +50,7 @@ class CorporateAppViewModel(
     private var lastSubmittedSignature: String? = null
     private var lastReferenceId: String? = null
     private var lastSubmittedAt: String? = null
+    private var lastConfirmationEmailDelivered: Boolean = false
 
     fun setThemePreference(preference: ThemePreference) {
         if (themePreferencesRepository != null) {
@@ -225,7 +226,8 @@ class CorporateAppViewModel(
                     duplicateBlockedNotice = true,
                     submissionState = InquirySubmissionState.ServerAcknowledged(
                         referenceId = lastReferenceId!!,
-                        submittedAt = lastSubmittedAt.orEmpty()
+                        submittedAt = lastSubmittedAt.orEmpty(),
+                        confirmationEmailDelivered = lastConfirmationEmailDelivered
                     )
                 )
             }
@@ -257,11 +259,13 @@ class CorporateAppViewModel(
                 lastSubmittedSignature = signature
                 lastReferenceId = receipt.referenceId
                 lastSubmittedAt = receipt.submittedAt
+                lastConfirmationEmailDelivered = receipt.confirmationEmailDelivered
                 _inquiryForm.update {
                     it.copy(
                         submissionState = InquirySubmissionState.ServerAcknowledged(
                             referenceId = receipt.referenceId,
-                            submittedAt = receipt.submittedAt
+                            submittedAt = receipt.submittedAt,
+                            confirmationEmailDelivered = receipt.confirmationEmailDelivered
                         )
                     )
                 }
