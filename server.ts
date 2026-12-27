@@ -11,7 +11,6 @@ dotenv.config();
 const PORT = 3000;
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'server-data');
-const MEDIA_DIR = path.resolve(ROOT_DIR, 'media');
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
 
 function ensureDataDir(): void {
@@ -27,15 +26,6 @@ function resolveDataFile(filename: string): string {
     throw new Error('Invalid data file path');
   }
   return resolved;
-}
-
-function resolveMediaFile(filename: string): string {
-  const safeName = path.basename(filename);
-  const mediaCandidate = path.resolve(MEDIA_DIR, safeName);
-  if (mediaCandidate.startsWith(MEDIA_DIR + path.sep) && fs.existsSync(mediaCandidate)) {
-    return mediaCandidate;
-  }
-  return resolveDataFile(safeName);
 }
 
 function readJsonFile<T>(filename: string, fallback: T): T {
@@ -269,125 +259,6 @@ async function startServer(): Promise<void> {
       return;
     }
     res.download(zipPath, 'KAVENRIDGE-YOUTUBE-BRAND-KIT.zip');
-  });
-
-  app.get(
-    ['/watch/KAVENRIDGE-CORPORATE-FILM-1080P.mp4', '/watch/KAVENRIDGE-CORPORATE-FILM.mp4'],
-    (_req, res) => {
-      const filePath = resolveMediaFile('KAVENRIDGE-CORPORATE-FILM-1080P.mp4');
-      if (!fs.existsSync(filePath)) {
-        res.status(404).json({error: '1080p corporate brand film video not available.'});
-        return;
-      }
-      res.sendFile(filePath, {
-        headers: {
-          'Content-Type': 'video/mp4',
-          'Content-Disposition': 'inline; filename="KAVENRIDGE-CORPORATE-FILM-1080P.mp4"',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges',
-          'Cache-Control': 'public, max-age=3600',
-        },
-      });
-    }
-  );
-
-  app.get(
-    ['/downloads/KAVENRIDGE-CORPORATE-FILM-1080P.mp4', '/downloads/KAVENRIDGE-CORPORATE-FILM.mp4'],
-    (req, res) => {
-      const filePath = resolveMediaFile('KAVENRIDGE-CORPORATE-FILM-1080P.mp4');
-      if (!fs.existsSync(filePath)) {
-        res.status(404).json({error: '1080p corporate brand film video not available.'});
-        return;
-      }
-      const forwardedHost = (req.get('x-forwarded-host') || req.get('host') || '').toLowerCase();
-      const isCloudRunProxy = forwardedHost.endsWith('.run.app');
-      const isBrowserNavigate = req.get('sec-fetch-mode') === 'navigate' && !req.headers.range;
-      // Cloud Run HTTP/1.1 proxies reject single non-Range responses larger than 32 MiB with HTTP 500.
-      // Redirect direct Cloud Run browser navigations to the 4 MiB chunked Range downloader page.
-      if (isCloudRunProxy && isBrowserNavigate) {
-        res.redirect(302, '/corporate-film?autodownload=1');
-        return;
-      }
-      res.setHeader('Content-Type', 'video/mp4');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader(
-        'Access-Control-Expose-Headers',
-        'Content-Range, Content-Length, Accept-Ranges'
-      );
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM-1080P.mp4');
-    }
-  );
-
-  app.get('/watch/KAVENRIDGE-CORPORATE-FILM-4K.mp4', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-4K.mp4');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Corporate brand film video not available.'});
-      return;
-    }
-    res.sendFile(filePath, {
-      headers: {
-        'Content-Type': 'video/mp4',
-        'Content-Disposition': 'inline; filename="KAVENRIDGE-CORPORATE-FILM-4K.mp4"',
-        'Access-Control-Allow-Origin': '*',
-      },
-    });
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM-4K.mp4', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-4K.mp4');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Corporate brand film video not available.'});
-      return;
-    }
-    res.setHeader('Content-Type', 'video/mp4');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM-4K.mp4');
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM-VO.wav', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-VO.wav');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Voiceover audio track not available.'});
-      return;
-    }
-    res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM-VO.wav');
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM-VO.mp3', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-VO.mp3');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Voiceover MP3 track not available.'});
-      return;
-    }
-    res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM-VO.mp3');
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM.srt', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM.srt');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Subtitles file not available.'});
-      return;
-    }
-    res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM.srt');
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM-THUMBNAIL.png', (_req, res) => {
-    const filePath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-THUMBNAIL.png');
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({error: 'Film thumbnail not available.'});
-      return;
-    }
-    res.download(filePath, 'KAVENRIDGE-CORPORATE-FILM-THUMBNAIL.png');
-  });
-
-  app.get('/downloads/KAVENRIDGE-CORPORATE-FILM-PACK.zip', (_req, res) => {
-    const zipPath = resolveDataFile('KAVENRIDGE-CORPORATE-FILM-PACK.zip');
-    if (!fs.existsSync(zipPath)) {
-      res.status(404).json({error: 'Corporate brand film archive not available.'});
-      return;
-    }
-    res.download(zipPath, 'KAVENRIDGE-CORPORATE-FILM-PACK.zip');
   });
 
   // Frontend middleware (Vite in dev, static dist/ in prod)
