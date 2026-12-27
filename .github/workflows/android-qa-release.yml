@@ -62,7 +62,18 @@ jobs:
         run: |
           trap 'rm -f "$KAVENRIDGE_KEYSTORE_PATH"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KAVENRIDGE_KEYSTORE_PATH"
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Verify release signatures and generate checksums
+        if: steps.signing.outputs.available == 'true'
+        working-directory: .
+        run: |
+          APK_PATH=$(find android-app/app/build/outputs/apk/release -name '*.apk' -print -quit)
+          AAB_PATH=$(find android-app/app/build/outputs/bundle/release -name '*.aab' -print -quit)
+          test -n "$APK_PATH" && test -n "$AAB_PATH"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+          jarsigner -verify "$AAB_PATH"
+          sha256sum "$APK_PATH" "$AAB_PATH" > android-app/app/build/outputs/release-SHA256SUMS.txt
       - name: Upload QA and available release artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -70,6 +81,8 @@ jobs:
           path: |
             android-app/app/build/outputs/apk/debug/*.apk
             android-app/app/build/outputs/apk/release/*.apk
+            android-app/app/build/outputs/bundle/release/*.aab
+            android-app/app/build/outputs/release-SHA256SUMS.txt
             android-app/app/build/reports/lint-results-debug.html
             android-app/app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn
