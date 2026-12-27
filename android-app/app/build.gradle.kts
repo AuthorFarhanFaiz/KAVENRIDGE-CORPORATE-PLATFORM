@@ -31,11 +31,11 @@ android {
             ?.takeIf { it.startsWith("https://") }
             ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
 
-        // Single maintainable website configuration: uses verified Worker URL while custom domain DNS is inactive.
+        // Official public website origin; API submissions continue through the dedicated Worker endpoint.
         val websiteOrigin = System.getenv("KAVENRIDGE_WEBSITE_URL")
             ?.trim()
             ?.takeIf { it.startsWith("https://") }
-            ?: "https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
+            ?: "https://kavenridge.site"
 
         val filmMp4Url = System.getenv("KAVENRIDGE_FILM_MP4_URL")
             ?.trim()
