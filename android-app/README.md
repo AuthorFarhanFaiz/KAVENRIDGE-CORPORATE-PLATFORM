@@ -3,7 +3,7 @@
 **Application ID:** `com.kavenridge.group`  
 **Version:** `2.2.0` (`versionCode = 4`)  
 **Min SDK:** 26 (Android 8.0) · **Target / Compile SDK:** 35 (Android 15)  
-**Architecture:** Kotlin 2.2.0 · Jetpack Compose (BOM `2025.01.00`) · Material 3 · StateFlow · Jetpack DataStore
+**Architecture:** Kotlin 2.1.0 · Jetpack Compose (BOM `2025.01.00`) · Material 3 · StateFlow · Jetpack DataStore
 
 ---
 
@@ -36,7 +36,7 @@
 10. **Contact & Partnerships** (`ContactPartnershipsScreen.kt`) — 7-field Worker `/api/contact` integration supporting all 7 categories (`General Business Enquiry` through `Other`), input sanitization, email validation, SHA-256 duplicate-submission prevention, timeout detection, honest receipt notice, and `mailto:` email handoff.
 11. **Privacy Policy** (`LegalDocumentScreen.kt`) — Offline corporate disclosure covering zero tracking, minimal permissions, backup exclusion, and HTTPS enquiry routing.
 12. **Terms of Use** (`LegalDocumentScreen.kt`) — Offline governance terms distinguishing planned capabilities from binding engagements.
-13. **Settings & App Info** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System Default`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, security posture summary, in-app legal navigation, and build metadata (`2.2.0`, Build `3`).
+13. **Settings & App Info** (`SettingsScreen.kt`) — DataStore-persisted appearance theme (`System Default`, `Midnight Dark`, `Corporate Light`), confirmation haptics toggle, security posture summary, in-app legal navigation, and build metadata (`2.2.0`, Build `4`).
 
 ---
 
