@@ -71,6 +71,7 @@ import com.kavenridge.group.ui.screens.HomeScreen
 import com.kavenridge.group.ui.screens.LeadershipScreen
 import com.kavenridge.group.ui.screens.LegalDocumentScreen
 import com.kavenridge.group.ui.screens.LegalDocumentType
+import com.kavenridge.group.ui.screens.MobileWorkspaceScreen
 import com.kavenridge.group.ui.screens.PartnershipsOemScreen
 import com.kavenridge.group.ui.screens.SettingsScreen
 import com.kavenridge.group.ui.screens.SolutionsScreen
@@ -92,6 +93,7 @@ enum class KavenridgeRoute(
     ABOUT("about", "About Us", Icons.Outlined.Info),
     LEADERSHIP("leadership", "Leadership", CorporateIcons.Groups),
     CONTACT("contact", "Contact", Icons.Outlined.Email),
+    WORKSPACE("workspace", "My Workspace", Icons.Outlined.BookmarkBorder),
     PRIVACY_POLICY("privacy_policy", "Privacy Policy", CorporateIcons.PrivacyShield),
     TERMS_OF_USE("terms_of_use", "Terms of Use", CorporateIcons.LegalDocument),
     SETTINGS("settings", "Settings", Icons.Outlined.Settings)
@@ -143,8 +145,8 @@ fun KavenridgeAppShell(
     val bottomItems = listOf(
         KavenridgeRoute.HOME,
         KavenridgeRoute.DIVISIONS,
+        KavenridgeRoute.WORKSPACE,
         KavenridgeRoute.FAQ,
-        KavenridgeRoute.CORPORATE_FILM,
         KavenridgeRoute.CONTACT
     )
 
@@ -155,6 +157,7 @@ fun KavenridgeAppShell(
         KavenridgeRoute.FAQ,
         KavenridgeRoute.CORPORATE_FILM,
         KavenridgeRoute.CONTACT,
+        KavenridgeRoute.WORKSPACE,
         KavenridgeRoute.SETTINGS
     )
 
@@ -454,6 +457,12 @@ fun KavenridgeAppShell(
                         composable(KavenridgeRoute.TERMS_OF_USE.route) {
                             LegalDocumentScreen(
                                 documentType = LegalDocumentType.TERMS_OF_USE,
+                                onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
+                            )
+                        }
+
+                        composable(KavenridgeRoute.WORKSPACE.route) {
+                            MobileWorkspaceScreen(
                                 onOpenContact = { navigateTopLevel(KavenridgeRoute.CONTACT.route) }
                             )
                         }
