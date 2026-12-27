@@ -130,7 +130,11 @@ object SecurityValidator {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    private val ALLOWED_WEB_HOSTS = setOf(\n        "kavenridge.site",\n        "www.kavenridge.site",\n        "kavenridge-corporate-platform.farhanfaiz-author.workers.dev"\n    )
+    private val ALLOWED_WEB_HOSTS = setOf(
+        "kavenridge.site",
+        "www.kavenridge.site",
+        "kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
+    )
 
     fun resolveDeepLinkRoute(rawUri: String?): String? {
         val trimmed = rawUri?.trim().orEmpty()
