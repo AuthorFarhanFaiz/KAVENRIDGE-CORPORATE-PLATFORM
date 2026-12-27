@@ -51,11 +51,9 @@ export const OFFICIAL_CORPORATE = {
   websiteUrl: 'https://kavenridge.site',
   xHandle: '@KavenridgeGroup',
   xUrl: 'https://x.com/KavenridgeGroup',
-  xVideoPostUrl:
-    'https://x.com/KavenridgeGroup/status/2134234008619737555?a=7BEDQL3SqtlNxhPfpQg&s=19',
   youtubeHandle: '@kavenridge_group',
   youtubeUrl: 'https://youtube.com/@kavenridge_group',
-  youtubeShortUrl: 'https://youtube.com/shorts/2jBQbgywVec?si=oqTe00wtlXejLewL',
+  youtubeWatchUrl: 'https://www.youtube.com/watch?v=2jBQbgywVec',
   youtubeVideoId: '2jBQbgywVec',
 } as const;
 
