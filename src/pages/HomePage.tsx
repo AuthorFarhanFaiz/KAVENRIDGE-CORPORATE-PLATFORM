@@ -1,5 +1,5 @@
 import React from 'react';
-import {ArrowRight, ArrowUpRight, Globe} from 'lucide-react';
+import {ArrowRight, ArrowUpRight} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {
   BUSINESS_DIVISIONS,
@@ -9,7 +9,7 @@ import {
   VISION_VISUAL,
 } from '../data/kavenridgeData';
 import {BrandMark} from '../components/BrandMark';
-import {XLogoIcon, YouTubeLogoIcon} from '../components/PlatformIcons';
+import {YouTubeLogoIcon} from '../components/PlatformIcons';
 import {ResilientImage} from '../components/ResilientImage';
 import {SeoHead} from '../components/SeoHead';
 
@@ -154,42 +154,16 @@ export const HomePage: React.FC = () => {
                 renewable energy, industrial automation, and infrastructure planning.
               </p>
 
-              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <div className="pt-2">
                 <a
-                  href={OFFICIAL_CORPORATE.youtubeShortUrl}
+                  href={OFFICIAL_CORPORATE.youtubeWatchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-semibold bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="inline-flex items-center justify-between gap-6 px-4 py-3 text-sm font-semibold bg-white text-[#071321] hover:bg-[#C4CBD3] kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span className="inline-flex items-center gap-3 whitespace-nowrap">
                     <YouTubeLogoIcon className="w-4 h-4 shrink-0" />
-                    <span>Watch on YouTube</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={OFFICIAL_CORPORATE.xUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-semibold border border-[#C4CBD3]/35 text-white hover:bg-white/10 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
-                >
-                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
-                    <XLogoIcon className="w-4 h-4 shrink-0" />
-                    <span>Follow on X</span>
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={OFFICIAL_CORPORATE.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between px-4 py-3 text-sm font-medium border border-[#C4CBD3]/20 text-[#C4CBD3] hover:text-white hover:border-[#C4CBD3]/45 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
-                >
-                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
-                    <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Visit Official Website</span>
+                    <span>Watch Corporate Film</span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
