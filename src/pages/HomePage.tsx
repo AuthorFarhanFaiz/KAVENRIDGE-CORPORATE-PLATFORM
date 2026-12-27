@@ -1,5 +1,5 @@
 import React from 'react';
-import {ArrowRight, ArrowUpRight} from 'lucide-react';
+import {ArrowDownToLine, ArrowRight, ArrowUpRight} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {
   BUSINESS_DIVISIONS,
@@ -82,6 +82,14 @@ export const HomePage: React.FC = () => {
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold whitespace-nowrap border border-[#C4CBD3]/45 text-white hover:bg-white/10 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
               >
                 <span>Become a Strategic Partner</span>
+              </a>
+              <a
+                href="/downloads/kavenridge-android.apk"
+                download="kavenridge-android.apk"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold whitespace-nowrap border border-[#C4CBD3]/45 text-white hover:bg-white/10 kr-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4CBD3]"
+              >
+                <ArrowDownToLine className="w-4 h-4" aria-hidden="true" />
+                <span>Download Official App</span>
               </a>
             </div>
           </div>
