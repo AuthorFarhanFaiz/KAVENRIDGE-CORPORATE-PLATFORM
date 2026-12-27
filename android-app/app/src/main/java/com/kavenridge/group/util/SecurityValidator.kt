@@ -130,7 +130,7 @@ object SecurityValidator {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    private const val ALLOWED_WEB_HOST = "kavenridge-corporate-platform.farhanfaiz-author.workers.dev"
+    private val ALLOWED_WEB_HOSTS = setOf(\n        "kavenridge.site",\n        "www.kavenridge.site",\n        "kavenridge-corporate-platform.farhanfaiz-author.workers.dev"\n    )
 
     fun resolveDeepLinkRoute(rawUri: String?): String? {
         val trimmed = rawUri?.trim().orEmpty()
@@ -143,7 +143,7 @@ object SecurityValidator {
         val scheme = uri.scheme?.lowercase().orEmpty()
         val host = uri.host?.lowercase().orEmpty()
         val isTrustedOrigin =
-            (scheme == "https" && host == ALLOWED_WEB_HOST) ||
+            (scheme == "https" && host in ALLOWED_WEB_HOSTS) ||
                 (scheme == "kavenridge" && host == "app")
         if (!isTrustedOrigin) return null
 
