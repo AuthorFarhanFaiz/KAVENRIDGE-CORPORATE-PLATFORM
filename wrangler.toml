@@ -22,7 +22,7 @@ CONTACT_TO_EMAIL = "preview@example.invalid"
 
 [[previews.kv_namespaces]]
 binding = "KAVENRIDGE_STORE"
-id = "03d40044-6ec5-421b-8740-27a9cb88bedd"
+id = "6627c91ff2204a0f83805b5218288da3"
 
 # Required Worker Secrets are configured in Cloudflare, never committed here:
 # - RESEND_API_KEY
