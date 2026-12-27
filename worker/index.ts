@@ -295,9 +295,9 @@ export async function handleContactSubmission(
         'Idempotency-Key': `kavenridge-contact-${referenceId}`,
       },
       body: JSON.stringify({
-        from: fromEmail,
+        from: `${OFFICIAL_CORPORATE.companyName} <${fromEmail}>`,
         to: [toEmail],
-        reply_to: email,
+        reply_to: fromEmail,
         subject: emailSubject,
         text: plainTextBody,
         html: htmlBody,
