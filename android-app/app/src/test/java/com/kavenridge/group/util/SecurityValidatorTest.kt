@@ -12,6 +12,7 @@ class SecurityValidatorTest {
     @Test
     fun `isSafeExternalHttpsUrl accepts verified official links`() {
         assertTrue(SecurityValidator.isSafeExternalHttpsUrl("https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev"))
+        assertTrue(SecurityValidator.isSafeExternalHttpsUrl("https://kavenridge.site"))
         assertTrue(SecurityValidator.isSafeExternalHttpsUrl("https://x.com/KavenridgeGroup"))
         assertTrue(
             SecurityValidator.isSafeExternalHttpsUrl(
@@ -113,6 +114,10 @@ class SecurityValidatorTest {
         assertEquals(
             "faq",
             SecurityValidator.resolveDeepLinkRoute("https://kavenridge-corporate-platform.farhanfaiz-author.workers.dev/faq")
+        )
+        assertEquals(
+            "contact",
+            SecurityValidator.resolveDeepLinkRoute("https://kavenridge.site/contact")
         )
         assertEquals(
             "partnerships",
