@@ -236,7 +236,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // Step 2: Deliver transactional email to kavenridge.group@gmail.com via Resend API
+  // Step 2: Send the official internal notification, then the customer acknowledgement.
   const emailSubject = `[KAVENRIDGE Enquiry ${referenceId}] ${enquiryType}: ${subject}`;
   const plainTextBody = [
     'KAVENRIDGE GROUP OF INDUSTRIES — Corporate Correspondence',
