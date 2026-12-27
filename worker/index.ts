@@ -314,6 +314,13 @@ export async function handleContactSubmission(
         data = null;
       }
       return {ok: response.ok, status: response.status, id: data?.id || '', error: (data?.message || `HTTP ${response.status}`).slice(0, 240)};
+    } catch (err) {
+      return {
+        ok: false,
+        status: 0,
+        id: '',
+        error: err instanceof Error ? err.message.slice(0, 240) : 'Network failure',
+      };
     } finally {
       if (timeoutId !== null) clearTimeout(timeoutId);
     }
