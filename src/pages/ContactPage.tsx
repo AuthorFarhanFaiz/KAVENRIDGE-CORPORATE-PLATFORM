@@ -54,6 +54,7 @@ export const ContactPage: React.FC = () => {
     referenceId: string;
     submittedAt: string;
     confirmationEmailDelivered: boolean;
+    recipientEmail: string;
   } | null>(null);
 
   useEffect(() => {
@@ -149,6 +150,7 @@ export const ContactPage: React.FC = () => {
         referenceId: data.referenceId || 'KR-RECEIVED',
         submittedAt: data.submittedAt || new Date().toISOString(),
         confirmationEmailDelivered: data.confirmationEmailDelivered === true,
+        recipientEmail: form.email.trim(),
       });
       setForm({
         fullName: '',
@@ -276,7 +278,7 @@ export const ContactPage: React.FC = () => {
                   </p>
                   <p className="text-sm leading-relaxed text-[#1C2632] dark:text-[#C4CBD3]">
                     {confirmation.confirmationEmailDelivered
-                      ? `An acknowledgement has also been sent to ${form.email || 'your submitted email address'}.`
+                      ? `An acknowledgement has also been sent to ${confirmation.recipientEmail}.`
                       : 'Your enquiry is recorded. If the acknowledgement email does not arrive, contact our official desk and quote the reference number below.'}
                   </p>
                   <div className="p-4 bg-white dark:bg-[#071321] border border-[#DCE2E8] dark:border-[#C4CBD3]/15 text-xs space-y-1">
