@@ -69,7 +69,6 @@ Never store private keystores or credentials in source control.
 3. To override platform origins securely at build time:
    - `KAVENRIDGE_API_BASE_URL`
    - `KAVENRIDGE_WEBSITE_URL`
-   - `KAVENRIDGE_FILM_MP4_URL`
 
 ---
 
