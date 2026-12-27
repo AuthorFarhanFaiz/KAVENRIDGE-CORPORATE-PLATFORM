@@ -75,7 +75,7 @@ jobs:
           jarsigner -verify "$AAB_PATH"
           sha256sum "$APK_PATH" "$AAB_PATH" > android-app/app/build/outputs/release-SHA256SUMS.txt
       - name: Upload QA and available release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kavenridge-android-v2.2.0
           path: |
