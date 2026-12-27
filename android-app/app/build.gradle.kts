@@ -21,8 +21,8 @@ android {
         applicationId = "com.kavenridge.group"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -44,7 +44,7 @@ android {
 
         buildConfigField("String", "API_BASE_URL", "\"$apiOrigin\"")
         buildConfigField("String", "WEBSITE_URL", "\"$websiteOrigin\"")
-        buildConfigField("String", "CONTACT_EMAIL", "\"kavenridge.group@gmail.com\"")
+        buildConfigField("String", "CONTACT_EMAIL", "\"contact@kavenridge.site\"")
         buildConfigField("String", "CORPORATE_FILM_MP4_URL", "\"$filmMp4Url\"")
     }
 
@@ -68,7 +68,7 @@ android {
                     storeFile = if (resolved.exists()) resolved else file(envPath)
                     storePassword = System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
                     keyAlias = System.getenv("KAVENRIDGE_KEYSTORE_ALIAS")
-                    keyPassword = System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
+                    keyPassword = System.getenv("KAVENRIDGE_KEY_PASSWORD") ?: System.getenv("KAVENRIDGE_KEYSTORE_PASSWORD")
                 }
             }
         }
