@@ -5,7 +5,7 @@
  * and static SPA assets.
  */
 
-import {BUSINESS_DIVISIONS, ENQUIRY_TYPES} from '../src/data/kavenridgeData';
+import {BUSINESS_DIVISIONS, ENQUIRY_TYPES, OFFICIAL_CORPORATE} from '../src/data/kavenridgeData';
 
 export interface KvStore {
   get: (key: string) => Promise<string | null>;
